@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="ffdAl" x1="0" y1="0" x2=".26" y2="1">
+      <stop offset="0" stop-color="#f7f8fa"/><stop offset=".43" stop-color="#a8adba"/><stop offset=".81" stop-color="#f1f3f5"/><stop offset="1" stop-color="#8f949e"/>
+    </linearGradient>
+    <linearGradient id="ffdScreen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#363944"/><stop offset=".53" stop-color="#20222d"/><stop offset="1" stop-color="#090a0f"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" ry="14" fill="url(#ffdAl)"/>
+  <rect x="5" y="5" width="54" height="54" rx="11" ry="11" fill="url(#ffdScreen)" stroke="#02030c"/>
+  <path d="M6 17Q6 6 17 6H47Q58 6 58 17V21L6 36Z" fill="#fff" opacity=".05"/>
+  <path d="M15.5 18L25 26L15.5 34M30 35H43" stroke="#f8fcff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=FancyLinux
+GenericName=Local launcher
+Comment=Search apps and open local desktop actions
+Exec=/usr/bin/python3 /usr/share/fancylinux/welcome.py
+Icon=/usr/share/fancylinux/icons/ask.svg
+Terminal=false
+Categories=Utility;
+X-KDE-Shortcuts=Meta+Space
+StartupNotify=true

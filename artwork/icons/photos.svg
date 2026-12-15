@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="ffdSky" x1="0" y1="0" x2=".28" y2="1">
+      <stop offset="0" stop-color="#ff4467"/><stop offset=".38" stop-color="#ff8049"/><stop offset=".76" stop-color="#ffce69"/><stop offset="1" stop-color="#fff3ba"/>
+    </linearGradient>
+    <linearGradient id="ffdHill" x1="0" y1="0" x2="1" y2=".3">
+      <stop offset="0" stop-color="#bd3982"/><stop offset="1" stop-color="#672491"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" ry="14" fill="url(#ffdSky)"/>
+  <circle cx="41" cy="22" r="9" fill="#fff6c1"/>
+  <path d="M2 46L19 28Q22 25 25 29L36 42L47 34Q50 32 53 35L62 43V48Q62 62 48 62H16Q2 62 2 48Z" fill="#ed5265"/>
+  <path d="M2 40L11 35Q14 33 17 35L30 45L47 32Q50 29 53 31L62 37V48Q62 62 48 62H16Q2 62 2 48Z" fill="url(#ffdHill)"/>
+  <path d="M2 48V44C20 37 31 61 47 48Q55 41 62 42V48Q62 62 48 62H16Q2 62 2 48Z" fill="#402167"/>
+  <rect x="2.6" y="2.6" width="58.8" height="58.8" rx="13.4" ry="13.4" stroke="#fff" stroke-opacity=".28" fill="none"/>
+</svg>

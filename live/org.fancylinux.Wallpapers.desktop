@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=FancyLinux Wallpapers
+Exec=/usr/bin/python3 /usr/share/fancylinux/welcome.py --wallpaper
+Icon=/usr/share/fancylinux/icons/photos.svg
+Categories=Settings;
+Terminal=false

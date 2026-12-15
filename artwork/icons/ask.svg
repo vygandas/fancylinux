@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="ffdGlow" cx=".28" cy=".2" fx=".28" fy=".2" r=".92">
+      <stop offset="0" stop-color="#57edf9"/><stop offset=".43" stop-color="#1f8cff"/>
+      <stop offset=".8" stop-color="#683bf6"/><stop offset="1" stop-color="#d07cff"/>
+    </radialGradient>
+    <linearGradient id="ffdGlass" x1="0" y1="0" x2=".4" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#ddf4ff" stop-opacity=".04"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" rx="16" ry="16" width="60" height="60" fill="url(#ffdGlow)" stroke="#d4e5ff" stroke-opacity=".5"/>
+  <path d="M4 35V19Q4 4 19 4h26q13 0 15 13Q44 37 4 35" fill="url(#ffdGlass)" opacity=".42"/>
+  <path fill="#ffffff" transform="translate(10 11) scale(.6875)" d="M5 56 19 14Q21 6 30 6h32L51 20H32L20 56ZM28 42l5-15h20L42 42Z"/>
+</svg>

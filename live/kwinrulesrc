@@ -1,0 +1,10 @@
+[General]
+rules=fancy-dolphin
+
+[fancy-dolphin]
+Description=Remember the file manager's preferred size
+wmclass=org.kde.dolphin
+wmclassmatch=1
+types=1
+size=920,606
+sizerule=4

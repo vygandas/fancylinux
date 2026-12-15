@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="ffdPage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#fffef9"/><stop offset="1" stop-color="#e4e3df"/>
+    </linearGradient>
+    <linearGradient id="ffdRibbon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe368"/><stop offset=".7" stop-color="#ffbf13"/><stop offset="1" stop-color="#f8aa07"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="3" width="60" height="60" rx="14" ry="14" fill="#b8b8b9"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" ry="14" fill="url(#ffdPage)"/>
+  <path d="M2 19V16Q2 2 16 2H48Q62 2 62 16V19Z" fill="url(#ffdRibbon)"/>
+  <path d="M3 15Q3 3 16 3H48Q61 3 61 15" fill="none" stroke="#fff499"/>
+  <path d="M2 19H62" stroke="#995c00" opacity=".22"/>
+  <path d="M3 24h2M7 24h2M11 24h2M15 24h2M19 24h2M23 24h2M27 24h2M31 24h2M35 24h2M39 24h2M43 24h2M47 24h2M51 24h2M55 24h2M59 24h2" stroke="#a5a9ae" stroke-width="1.4"/>
+  <path d="M2 34H62M2 44H62M3 54H61" stroke="#c9cad0" stroke-width="1.1"/>
+</svg>

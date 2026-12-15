@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Id": "org.fancylinux.dock",
+        "Name": "FancyLinux Dock",
+        "Description": "Launch applications and switch windows on the bottom panel",
+        "Icon": "preferences-system-windows",
+        "Category": "Windows and Tasks",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.multitasking"]
+}

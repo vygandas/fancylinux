@@ -1,0 +1,14 @@
+[General]
+ConfigVersion=1
+
+[Desktop Entry]
+DefaultProfile=FancyLinux.profile
+
+[Favorite Profiles]
+Favorites=FancyLinux.profile
+
+[MainWindow]
+MenuBar=Disabled
+
+[TabBar]
+TabBarVisibility=ShowTabBarWhenNeeded

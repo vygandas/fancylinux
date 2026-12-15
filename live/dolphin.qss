@@ -1,0 +1,49 @@
+/* Keep the Qt overrides local to Dolphin. Places uses a custom item delegate,
+   so apply gutters on the view and spacing on its layout. */
+QDockWidget#placesDock {
+    min-width: 204px;
+}
+KFilePlacesView {
+    min-width: 178px;
+    padding: 10px 6px 10px 12px;
+    qproperty-spacing: 2;
+    border: none;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #343e51, stop:0.52 #30394b, stop:1 #2d3647);
+    selection-background-color: #4a6084;
+    selection-color: #ffffff;
+}
+KFilePlacesView QScrollBar:vertical {
+    width: 7px;
+    margin: 0;
+    border: none;
+    background: #30394b;
+}
+KFilePlacesView QScrollBar::handle:vertical {
+    background: #69758b;
+    min-height: 36px;
+    border-radius: 3px;
+}
+KFilePlacesView QScrollBar::handle:vertical:hover {
+    background: rgba(227,235,255,140);
+}
+KFilePlacesView QScrollBar::add-line:vertical,
+KFilePlacesView QScrollBar::sub-line:vertical {
+    height: 0;
+}
+KFilePlacesView QScrollBar::add-page:vertical,
+KFilePlacesView QScrollBar::sub-page:vertical {
+    background: #30394b;
+}
+DolphinMainWindow::separator {
+    background: #394459;
+    width: 4px;
+}
+QToolBar {
+    padding: 4px 12px 10px 12px;
+    spacing: 8px;
+    border: none;
+    border-bottom: 1px solid rgba(202,224,251,44);
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #323b4d, stop:1 #313a4c);
+}

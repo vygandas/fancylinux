@@ -1,0 +1,6 @@
+# Cached install media, VM state and test captures
+/.local/
+*.iso
+*.vdi
+*.vhdx
+__pycache__/

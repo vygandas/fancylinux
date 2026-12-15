@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Firefox
+Exec=/usr/bin/firefox
+Icon=/usr/share/fancylinux/icons/browser.svg
+StartupWMClass=firefox
+Terminal=false
+NoDisplay=true
+Categories=Network;WebBrowser;

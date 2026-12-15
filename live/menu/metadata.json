@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Id": "org.fancylinux.menu",
+        "Name": "FancyLinux shortcuts",
+        "Description": "Open the launcher, files, wallpapers, and system settings",
+        "Icon": "system-run",
+        "Category": "Application Launchers",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

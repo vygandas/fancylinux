@@ -1,0 +1,9 @@
+{
+    "KPackageStructure": "KWin/Decoration",
+    "KPlugin": {
+        "Id": "org.fancylinux.dusk",
+        "Name": "Fancy Dusk",
+        "Description": "Rounded window frames with sunset controls",
+        "Version": "1.0"
+    }
+}
