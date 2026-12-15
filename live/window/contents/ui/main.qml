@@ -6,16 +6,16 @@ Decoration {
     readonly property bool flat: decoration.client.maximized
     readonly property bool focused: decoration.client.active
     readonly property int inset: flat ? 0 : 20
-    readonly property int corner: flat ? 0 : 19
-    readonly property int barHeight: flat ? 44 : 52
+    readonly property int corner: flat ? 0 : 21
+    readonly property int barHeight: flat ? 42 : 50
 
     Component.onCompleted: {
         borders.left = 2
         borders.right = 2
-        borders.top = 52
-        borders.bottom = 14
+        borders.top = 50
+        borders.bottom = 12
         maximizedBorders.setAllBorders(0)
-        maximizedBorders.top = 44
+        maximizedBorders.top = 42
         extendedBorders.setAllBorders(6)
         padding.left = 20
         padding.right = 20
@@ -36,7 +36,7 @@ Decoration {
             color: "transparent"
             border.color: "#091329"
             border.width: 1.5
-            opacity: (frame.focused ? 0.26 : 0.14) * Math.pow((16 - index) / 16, 2)
+            opacity: (frame.focused ? 0.19 : 0.10) * Math.pow((16 - index) / 16, 2)
         }
     }
     Rectangle {
@@ -47,15 +47,14 @@ Decoration {
         // the client boundary, independent of the window's current height.
         readonly property real header: Math.min(1, frame.barHeight / Math.max(1, height))
         gradient: Gradient {
-            GradientStop { position: 0; color: frame.focused ? "#ed4a5569" : "#ef424d60" }
-            GradientStop { position: 0.1 * body.header; color: frame.focused ? "#ea404b5f" : "#ef3c4658" }
-            GradientStop { position: 0.68 * body.header; color: "#f7363f52" }
+            GradientStop { position: 0; color: frame.focused ? "#f03d485c" : "#f1364053" }
+            GradientStop { position: 0.68 * body.header; color: "#fb353e50" }
             GradientStop { position: body.header; color: "#323b4d" }
-            GradientStop { position: 1; color: "#343e51" }
+            GradientStop { position: 1; color: "#293245" }
         }
         radius: frame.corner
         border.width: frame.flat ? 0 : 1
-        border.color: frame.focused ? "#48d5e1fa" : "#2ab6c1d9"
+        border.color: frame.focused ? "#24d5e1fa" : "#13b6c1d9"
 
         Item {
             id: titleBar
@@ -71,10 +70,10 @@ Decoration {
                 anchors.top: parent.top
                 anchors.topMargin: 1
                 width: Math.min(260, Math.max(0, parent.width - 44))
-                height: 2
+                height: 1
                 x: Math.max(22, Math.min(parent.width - width - 22,
                     (pointer.hovered ? pointer.point.position.x : parent.width * 0.31) - width / 2))
-                opacity: pointer.hovered ? 0.66 : 0.26
+                opacity: pointer.hovered ? 0.34 : 0.10
                 Behavior on x { NumberAnimation { duration: 130; easing.type: Easing.OutQuad } }
                 Behavior on opacity { NumberAnimation { duration: 180 } }
                 gradient: Gradient {
@@ -117,7 +116,7 @@ Decoration {
                 textFormat: Text.PlainText
                 elide: Text.ElideMiddle
                 color: frame.focused ? "#f8faff" : "#c2ccde"
-                font.pixelSize: 15
+                font.pixelSize: 14
                 font.weight: Font.DemiBold
                 horizontalAlignment: Text.AlignHCenter
                 renderType: Text.NativeRendering
@@ -135,8 +134,7 @@ Decoration {
                 Rectangle {
                     anchors.fill: parent
                     radius: 13
-                    color: menu.hovered ? "#40e2e8ff" : "#12edf5ff"
-                    border.color: menu.hovered ? "#83e7f2ff" : "#2ce7f2ff"
+                    color: menu.hovered ? "#22e2e8ff" : "transparent"
                 }
                 Row {
                     anchors.centerIn: parent

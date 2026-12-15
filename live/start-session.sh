@@ -38,6 +38,17 @@ if [ ! -e "$config/fancylinux-initialized" ]; then
     kwriteconfig6 --file dolphinrc --group IconsMode --key PreviewSize 64
     kwriteconfig6 --file dolphinrc --group General --key ShowSelectionToggle --type bool false
     cp /usr/share/fancylinux/konsolerc "$config/konsolerc"
+    example="/usr/share/fancylinux/assistant/Studio handoff.md"
+    if [ -f "$example" ]; then
+        # Before Plasma's first login xdg-user-dir can return HOME for
+        # every folder. Qt will use Documents once the live session starts.
+        documents=$(xdg-user-dir DOCUMENTS || true)
+        if [ -z "$documents" ] || [ "${documents%/}" = "$HOME" ]; then
+            documents="$HOME/Documents"
+        fi
+        mkdir -p "$documents"
+        cp -n "$example" "$documents/"
+    fi
     # Preserve the real desktop IDs, launch commands, translations and actions
     # so pinned applications and their open windows stay grouped in the dock.
     for app in org.kde.dolphin:files org.kde.kate:notes org.kde.konsole:terminal systemsettings:settings; do

@@ -12,3 +12,4 @@
 *.conf text eol=lf
 *.theme text eol=lf
 *.qss text eol=lf
+/live/*.md text eol=lf

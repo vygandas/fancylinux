@@ -14,10 +14,13 @@ The desktop, applications, input devices, local models and task history all
 play a role. A person and Harness should be able to open the same documents,
 use the same applications and inspect the same result.
 
-**Current status.** The live image demonstrates a desktop, a launcher and
-local actions. We tested the interface from outside the guest with VirtualBox.
-The installed system still needs its own observation tools, input controls,
-model manager and task runner.
+**Current status.** The [first offline task](live-test.md#try-the-offline-assistant)
+runs on demand. A user selects a note, Qwen3 summarizes it inside the guest,
+and the launcher verifies the saved Markdown before offering to open it.
+The app uses local file access and Kate's launch interface. The mouse and
+keyboard used to test the desktop belong to the VirtualBox test setup.
+Independent desktop observation and control, scheduling and switching models
+are future work.
 
 ## What an assignment looks like
 
@@ -73,9 +76,9 @@ additional permissions.
 
 ## First working demonstration
 
-Start with a local note and a separate output folder. Ask Harness to open
-the note, summarize it in a new file and show the result in an editor.
-Then run the same assignment on a daily schedule with the network disconnected.
+The launcher's **Summarize a note** action uses a local note and a separate
+output folder. The next step is to run it on a daily schedule with the network
+disconnected.
 
 - Confirm the source is unchanged and the output can be opened from the run history.
 - Move the editor window and repeat the job to test observation and targeting.

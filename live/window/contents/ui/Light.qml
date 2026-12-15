@@ -6,33 +6,19 @@ DecorationButton {
     id: control
     required property color hue
     required property bool showGlyph
-    width: 27
+    width: 25
     height: 36
 
     Rectangle {
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: 1
-        width: 18
-        height: 18
-        radius: 9
-        color: "#3b101526"
-    }
-
-    Rectangle {
-        anchors.centerIn: parent
         id: lens
-        width: 16
-        height: 16
-        radius: 8
-        border.color: "#54ffffff"
+        width: 14
+        height: 14
+        radius: 7
         property color tint: !control.enabled ? "#596580" : control.pressed ? Qt.darker(control.hue, 1.25)
               : decoration.client.active || control.showGlyph ? control.hue : "#8894a8"
         Behavior on tint { ColorAnimation { duration: 100 } }
-        gradient: Gradient {
-            GradientStop { position: 0; color: Qt.lighter(lens.tint, 1.16) }
-            GradientStop { position: 0.45; color: lens.tint }
-            GradientStop { position: 1; color: Qt.darker(lens.tint, 1.05) }
-        }
+        color: lens.tint
         Item {
             anchors.centerIn: parent
             width: 8

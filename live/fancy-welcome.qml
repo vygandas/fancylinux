@@ -38,6 +38,8 @@ ApplicationWindow {
     }
 
     function back() {
+        if (page === "summary")
+            noteTask.stop()
         page = "search"
         status = ""
         search.clear()
@@ -46,7 +48,9 @@ ApplicationWindow {
 
     function choose(index) {
         status = ""
-        if (page === "disk") {
+        if (page === "summary") {
+            notes.primaryAction()
+        } else if (page === "disk") {
             back()
         } else if (page === "wallpaper") {
             sceneIndex = index
@@ -57,7 +61,10 @@ ApplicationWindow {
             status = error || name + " applied"
         } else if (results.count > 0) {
             const key = results.model[Math.max(index, 0)].key
-            if (key === "wallpaper") {
+            if (key === "summary") {
+                noteTask.preview()
+                page = "summary"
+            } else if (key === "wallpaper") {
                 page = "wallpaper"
             } else if (key === "disk") {
                 volume = launcher.usage()
@@ -202,8 +209,10 @@ ApplicationWindow {
         Text {
             anchors.left: search.left
             anchors.verticalCenter: search.verticalCenter
+            anchors.verticalCenterOffset: win.page === "summary" ? -8 : 0
             visible: win.page !== "search"
-            text: win.page === "disk" ? "Disk space" : "Choose wallpaper"
+            text: win.page === "summary" ? (notes.info.saved ? "Note summary" : "Summarize a note")
+                  : win.page === "disk" ? "Disk space" : "Choose wallpaper"
             color: win.ink
             font.pixelSize: 20
             font.weight: Font.Medium
@@ -247,8 +256,8 @@ ApplicationWindow {
         ListView {
             id: results
             visible: win.page === "search"
-            x: 13; y: 94
-            width: 530; height: 150
+            x: 13; y: 89
+            width: 530; height: 160
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             model: launcher.search(search.text)
@@ -259,7 +268,7 @@ ApplicationWindow {
                 required property int index
                 required property var modelData
                 width: results.width
-                height: 50
+                height: !search.text && noteTask.view.available ? 40 : 53
                 hoverEnabled: true
                 focusPolicy: Qt.NoFocus
                 Accessible.name: modelData.label
@@ -273,8 +282,10 @@ ApplicationWindow {
                     Behavior on color { ColorAnimation { duration: 100 } }
                 }
                 Image {
-                    x: 17; y: 12
-                    width: 26; height: 26
+                    x: 17
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: itemButton.height < 50 ? 23 : 26
+                    height: width
                     source: "icons/" + itemButton.modelData.icon + ".svg"
                     sourceSize: Qt.size(52, 52)
                 }
@@ -384,6 +395,14 @@ ApplicationWindow {
             }
         }
 
+        NotePane {
+            id: notes
+            anchors.fill: parent
+            visible: win.page === "summary"
+            onGoBack: win.back()
+            onPickerClosed: search.forceActiveFocus()
+        }
+
         Rectangle { x: 1; y: 256; height: 1; width: 554; color: win.rule }
 
         Canvas {
@@ -408,7 +427,8 @@ ApplicationWindow {
             x: 51; y: 256; height: 48
             verticalAlignment: Text.AlignVCenter
             color: "#a9e3d2"
-            text: "On this device"
+            text: win.page === "summary" && notes.info.saved ? "Saved in Documents/Harness/Summaries"
+                  : "On this device"
             font.pixelSize: 13
         }
         Text {
@@ -417,7 +437,9 @@ ApplicationWindow {
             y: 256; height: 48
             verticalAlignment: Text.AlignVCenter
             color: win.muted
-            text: win.status || "No AI model loaded"
+            visible: win.page !== "summary"
+            textFormat: Text.PlainText
+            text: win.status || (noteTask.view.available ? "Qwen3 0.6B  ·  Offline" : "No AI model loaded")
             font.pixelSize: 13
         }
     }

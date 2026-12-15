@@ -2,19 +2,47 @@
 
 [Back to FancyLinux](../README.md)
 
-The desktop image boots Kubuntu 26.04.1 straight into a custom Plasma session.
-The launcher uses local app entries and system utilities. It has no AI model.
+Both images boot Kubuntu 26.04.1 straight into a custom Plasma session.
+The Harness build adds a local model for short notes. App search, wallpaper
+changes and storage checks work independently of the model.
 
 ## Try it locally
 
-Open **FancyLinux-Silver** in VirtualBox Manager to try the latest desktop.
-On the development PC it uses `.local/iso/FancyLinux-Silver-v4.iso`.
-If the guest is running in the background, select **Show**.
-**FancyLinux-Dock** is the earlier Dusk preview.
+Select **FancyLinux-Harness** in VirtualBox Manager and click **Show**.
+The development PC uses `.local/iso/FancyLinux-Harness-v2.iso`.
+**FancyLinux-Silver** is the earlier desktop without a model, and
+**FancyLinux-Dock** is the Dusk preview.
 The development PC also has **FancyLinux-Desktop** with the stock Plasma
 task manager and **FancyLinux-Live** with the welcome demo. Each guest has a
 virtual DVD, no hard disk and no network adapter. Changes disappear at power
-off. Leave the default boot entry selected and wait for the Plasma desktop.
+off, including notes and summaries. Leave the default boot entry selected
+and wait for the Plasma desktop.
+
+### Try the offline assistant
+
+1. Pick **Summarize a note** in the launcher. The first run uses a copy of
+   [Studio handoff.md](../live/Studio%20handoff.md) in the guest's Documents
+   folder. Click the filename to open the original in Kate.
+2. Click **Summarize**. The first run loads the model from the virtual DVD.
+   **Stop** cancels inference. **Esc** returns to the launcher.
+3. Check that the summary includes the trailer decision and who owns the
+   edit and captions. Click **Open summary** to inspect the Markdown file in
+   Kate. It's in `Documents/Harness/Summaries` and includes a link to the
+   source. Verification checks the saved text and the source. Review factual
+   accuracy yourself.
+4. Click **Choose note…** for another local UTF-8 `.txt` or `.md` file.
+   The preview accepts up to 1,600 UTF-8 bytes. Longer notes trigger an
+   explanation before inference. The model runs on one CPU thread and
+   unloads after every request.
+
+The [note picker](../live/NotePicker.qml) opens at Home. Click a sidebar
+location or double-click a folder. Switch between icons and a list beside
+the search field. **Ctrl + F** searches names in the current folder,
+**Ctrl + H** toggles hidden entries, **Alt + Up** goes up one level and
+**Alt + Left** or **Alt + Right** navigates history. Select a note and
+press **Enter** to preview it. Press **Enter** again to summarize it.
+
+### Try the desktop
 
 1. Select **Change my wallpaper** in the launcher. Try **Midnight** and
    **Alpine**, then switch back to **Sunset**. The glass behind the controls
@@ -56,15 +84,22 @@ One background boot took over six minutes with two other VMs open.
   more space. A local wrapper applies it only to Dolphin. A first-run KWin
   rule starts the file manager at 920 × 606 and remembers later resizing.
 - The [glass effect](../live/glass.py) blends two blur radii across each
-  surface. The launcher and dock use crops of the bundled wallpaper at the
+  surface. The launcher, note picker and dock use crops of the bundled wallpaper at the
   primary screen's resolution. Switching scenes in the launcher refreshes the
   crops. The launcher also requests blur from KWin where supported. The software
-  fallback has no access to the contents of other windows.
+  fallback has no access to the contents of other windows. The picker uses
+  a centered wallpaper crop even if you move it.
 - [Session setup](../live/start-session.sh) applies first-login defaults and
   keeps the original applications' desktop IDs for the task manager.
 - The [Qt Quick interface](../live/fancy-welcome.qml) calls a
   [PyQt backend](../live/welcome.py). App searches match desktop entries.
   Typed text never becomes a shell command.
+- The [note panel](../live/NotePane.qml) sends a selected note to a
+  [local subprocess](../live/summary.py) through standard input. The
+  [inference code](../live/inference.py) limits the reply to 128 tokens.
+  The [file handler](../live/notes.py) rechecks the note and verifies the
+  saved summary. Repeating an identical result reuses the saved file.
+  If you edit it, the next run preserves your version.
 - The image includes the [icons](../artwork/icons/) and three 2560×1440
   [wallpapers](../artwork/wallpapers/). Their optional source generator uses
   Node and `@napi-rs/canvas` 0.1.100. Neither is required to run the desktop.
@@ -90,9 +125,34 @@ is `.local/iso/FancyLinux-Desktop.iso` with a companion checksum.
 The builder refuses to replace an existing output. For another iteration,
 give the build a new name, for example `bash scripts/build-live.sh FancyLinux-V2`.
 
-For the first run, create a new guest from PowerShell in the project root.
+### Build with a model
+
+After downloading the Kubuntu base, run these commands from the project
+root in WSL for the Harness version. This can also be the only image you build.
+
+```bash
+bash scripts/prepare-assistant.sh
+bash scripts/build-live.sh FancyLinux-Harness --assistant
+```
+
+The [preparation script](../scripts/prepare-assistant.sh) downloads the
+[Qwen3 0.6B Q8_0 weights](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/23749fefcc72300e3a2ad315e1317431b06b590a)
+and the [llama.cpp CPU runtime](https://github.com/ggml-org/llama.cpp/releases/tag/b13331).
+It checks the pinned SHA-256 digests and stages the payload with both
+licenses under `.local/assistant/`. This folder and all ISO files stay out
+of Git. The build and the live session can run without a network after
+preparation. Keep the model-free build available by omitting `--assistant`.
+
+### Start a new guest
+
+From PowerShell in the project root, choose the command for your build.
+Use **Show** in VirtualBox Manager to open a headless guest.
 
 ```powershell
+# Harness build
+.\scripts\start-live.ps1 -Headless -Name FancyLinux-Harness -Image FancyLinux-Harness
+
+# Default desktop build
 .\scripts\start-live.ps1
 ```
 

@@ -5,6 +5,11 @@ umask 022
 project=$(cd "$(dirname "$0")/.." && pwd)
 input="$project/.local/iso/kubuntu-26.04.1-desktop-amd64.iso"
 variant="${1:-FancyLinux-Desktop}"
+if [[ $# -gt 2 || ( $# -eq 2 && $2 != --assistant ) ]]; then
+    echo "Usage: $0 [image-name [--assistant]]" >&2
+    exit 1
+fi
+assistant=${2:-}
 [[ "$variant" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "Invalid build name" >&2; exit 1; }
 output="$project/.local/iso/$variant.iso"
 sha256=831e4d4bb85098339ba43d3502cd6619b27e76daf37246a084cd68a6413090b8
@@ -19,6 +24,9 @@ for tool in xorriso mksquashfs unsquashfs; do
 done
 [[ ! -e "$output" ]] || { echo "Output already exists. Keep it separate from an attached VM before rebuilding." >&2; exit 1; }
 [[ -f "$input" ]] || { echo "Expected $input" >&2; exit 1; }
+if [[ $assistant == --assistant ]]; then
+    bash "$project/scripts/prepare-assistant.sh" --check
+fi
 work=$(mktemp -d "$cache/build.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 cd "$work"
@@ -36,6 +44,15 @@ xorriso -report_about WARNING -osirrox on -indev base.iso \
 share=layer/usr/share
 mkdir -p "$share"/{fancylinux/{icons,wallpapers},applications,kglobalaccel,plasma/plasmoids} layer/etc/xdg/autostart
 install -m 0644 "$project/live/"{welcome.py,fancy-welcome.qml,glass.py,Frost.qml} "$share/fancylinux/"
+install -m 0644 "$project/live/"{inference.py,notes.py,summary.py,note_browser.py,NotePane.qml,NotePicker.qml} "$share/fancylinux/"
+if [[ $assistant == --assistant ]]; then
+    payload="$project/.local/assistant"
+    dest="$share/fancylinux/assistant"
+    mkdir -p "$dest/runner"
+    install -m 0644 "$payload"/{model.gguf,LICENSE-Qwen3} "$project/live/Studio handoff.md" "$dest/"
+    install -m 0644 "$payload"/runner/{LICENSE,*.so,*.so.1} "$dest/runner/"
+    install -m 0755 "$payload/runner/llama-completion" "$dest/runner/"
+fi
 install -m 0644 "$project/live/"{dolphin.qss,kwinrulesrc} "$share/fancylinux/"
 install -Dm755 "$project/live/dolphin.sh" layer/usr/local/bin/dolphin
 # Keep the same program and arguments when FileManager1 starts Dolphin.
@@ -58,6 +75,7 @@ install -m 0644 "$project/live/konsole/"FancyLinux.{profile,colorscheme,bash} "$
 install -m 0644 "$project/live/konsole/konsolerc" "$share/fancylinux/"
 install -m 0644 "$project/artwork/places/index.theme" "$share/icons/FancyDusk/"
 install -m 0644 "$project/artwork/places/"*.svg "$share/icons/FancyDusk/places/64/"
+ln -s ../icons/FancyDusk/places/64 "$share/fancylinux/places"
 ln -s folder-download.svg "$share/icons/FancyDusk/places/64/folder-downloads.svg"
 # Keep a little space between the small Places glyphs and their labels.
 small="$share/icons/FancyDusk/places/22"
@@ -72,7 +90,7 @@ ln -s folder-download.svg "$small/folder-downloads.svg"
 install -Dm755 "$project/live/start-session.sh" layer/usr/libexec/start-kubuntu-live-env
 mkdir -p casper boot/grub
 layer=casper/filesystem.fancy.squashfs
-mksquashfs layer "$layer" -noappend -all-root -no-xattrs -quiet -no-progress
+mksquashfs layer "$layer" -noappend -all-root -no-xattrs -quiet -no-progress -processors 6
 unsquashfs -cat "$layer" usr/share/fancylinux/fancy-welcome.qml | cmp - "$project/live/fancy-welcome.qml"
 
 # Keep Kubuntu's graphics options and bootloaders. Drop the OEM installer entry.

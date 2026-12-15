@@ -15,6 +15,7 @@ from PyQt6.QtDBus import QDBusConnection, QDBusMessage
 from PyQt6.QtGui import QGuiApplication, QIcon, QWindow
 from PyQt6.QtQml import QQmlApplicationEngine
 from glass import backdrop, request_window_blur
+from summary import Summary
 
 ROOT = Path(__file__).resolve().parent
 SCENES = ("Sunset", "Alpine", "Midnight")
@@ -48,13 +49,17 @@ def refresh_glass(path):
 class Launcher(QObject):
     presentRequested = pyqtSignal(bool)
 
-    def __init__(self):
+    def __init__(self, has_model):
         super().__init__()
         self.items = [
             ("Open my Downloads", "files", "downloads", "folder files"),
             ("Change my wallpaper", "photos", "wallpaper", "background desktop " + " ".join(SCENES)),
             ("Check my disk space", "terminal", "disk", "storage usage free capacity"),
         ]
+        if has_model:
+            self.items.insert(0, ("Summarize a note", "notes", "summary",
+                                  "summarize this note summary summarise offline harness markdown"))
+        self.shortcuts = self.items.copy()
         self.commands = {}
         self.index_apps()
 
@@ -92,7 +97,7 @@ class Launcher(QObject):
             matches = [it for it in self.items if query in (it[0] + " " + it[3]).casefold()]
             matches.sort(key=lambda it: (not it[0].casefold().startswith(query), len(it[0])))
         else:
-            matches = self.items[:3]
+            matches = self.shortcuts
         return [dict(label=name, icon=icon, key=key) for name, icon, key, _ in matches]
 
     @pyqtSlot(str, result=str)
@@ -156,11 +161,15 @@ def main():
         request.setArguments([picker])
         if bus.call(request, timeout=1500).type() == QDBusMessage.MessageType.ReplyMessage:
             return 0
-    actions = Launcher()
+    documents = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation)
+    summary = Summary(ROOT / "assistant", Path(documents))
+    app.aboutToQuit.connect(summary.stop)
+    actions = Launcher(summary.available)
     activation = Activation(actions)
     bus.registerObject("/Launcher", activation, QDBusConnection.RegisterOption.ExportAllSlots)
     engine = QQmlApplicationEngine()
     engine.rootContext().setContextProperty("launcher", actions)
+    engine.rootContext().setContextProperty("noteTask", summary)
     engine.load(QUrl.fromLocalFile(str(ROOT / "fancy-welcome.qml")))
     if not engine.rootObjects():
         return 1

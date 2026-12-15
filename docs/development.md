@@ -38,6 +38,25 @@ The proposed Make targets are `make dev` for deploying changes to the VM,
 `make test` for automated checks, `make iso` for assembling the image and
 `make preview` for booting it in a fresh VM. None are implemented yet.
 
+## Testing the offline assistant
+
+From the project root, run the Python tests on Linux. They use temporary
+files and the standard library. The second command also runs the actual
+launcher and model offscreen. Run it after [preparing the model](live-test.md#build-with-a-model)
+with PyQt6, Qt Quick Controls, Qt Test, QtCore QML and the Qt folder list
+model available in the test environment.
+
+```bash
+python3 -B -m unittest discover -s tests -v
+python3 -B tests/smoke-launcher.py
+```
+
+The [smoke test](../tests/smoke-launcher.py) searches the note picker with
+the keyboard, cancels a summary, retries and checks that the saved file
+contains the response and the source is unchanged. Follow it with a
+[fresh VM boot](live-test.md#try-the-offline-assistant) to check first-login
+paths, compositor behavior and shortcuts.
+
 ## From packages to USB
 
 1. Start with a verified [Kubuntu installation image](https://cdimage.ubuntu.com/kubuntu/releases/26.04/release/). Record the input image, checksum and package versions.
@@ -62,9 +81,10 @@ for FancyLinux updates is a later option.
 response, peak VRAM use and accuracy on the same desktop tasks. Use the
 second PC's results to choose the default.
 
-**How will the first offline boot work?** Compare bundling the model in the
-ISO with supplying a separate offline model pack. Test whether the installer
-can set up the model and required drivers without a download.
+**How will the first offline boot work?** The Harness preview bundles a
+small CPU model so the first task can run without a download. Compare
+bundling larger models in the installer with a separate offline model pack.
+Test whether the installer can also set up GPU drivers offline.
 
 **Do we want Kali tools?** Keep the lab optional. If needed, use a separate
 Kali VM with its own repositories and no shared home folder by default.

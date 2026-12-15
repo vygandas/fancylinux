@@ -22,18 +22,23 @@ tools, local models and how a task moves from assignment to a verified result.
 - [ ] Load and switch local models on demand for vision, speech and reasoning.
 - [ ] Run background jobs in an isolated session while the user works. Add
   pause, takeover, recovery after interruption and a local history of results.
+- [x] Run a one-time offline summary, verify the saved file and open it in
+  Kate. Keep the original unchanged and preserve edits across retries.
 - [ ] Demonstrate the offline daily note task, then the recording-to-brief
   routine. Verify saved output before reporting success.
 
 ## Window styling and terminal
 
 - [x] Give floating windows more rounded, macOS-inspired corners and softer
-  shadows. The silver frame uses a 19 px radius and square maximized windows.
+  shadows. The frame uses a 21 px radius and square maximized windows.
 - [x] Add colored window controls at the top left with symbols on hover.
   Verify red for close (×), amber for minimize (−) and green for maximize
   or restore (+).
 - [x] Give Dolphin's sidebar, toolbar and window buttons more room. Keep
   the silver gradient subtle and vary the blur across the launcher and dock.
+- [x] Give the note picker a glass sidebar, a grid and list view, and
+  keyboard search. Keep folder rows free of file sizes.
+- [ ] Bring the same design to the system file dialogs used by other apps.
 - [ ] Check tiled and inactive windows and add a light theme.
 - [ ] Check the window styling in browsers, VS Code and OBS. Identify
   apps that draw their own title bars and need separate settings.

@@ -25,12 +25,15 @@ against all three, especially where the bright sky meets the mountains.
 - Give windows a quiet silver tint, a shallow gradient and space around
   the controls. Keep the content area solid for reading. The red, amber
   and green buttons reveal their symbols together on hover.
-- Reserve glass for the launcher and dock. Vary the blur across each
+- Reserve glass for the launcher, note picker and dock. Vary the blur across each
   surface so patches of the landscape show through more clearly than
   others. Keep the edge to a single faint hairline and let the shadow
   separate the surface from the desktop.
 - Mark the applied wallpaper with a checkmark. A separate focus ring
   shows which wallpaper the keyboard will apply next.
+- Keep the note picker's toolbar and content on one continuous surface.
+  Use the folder artwork for navigation and show dates and file sizes in
+  list view. Other apps still provide their own file dialogs.
 
 ## How Fancy should work
 

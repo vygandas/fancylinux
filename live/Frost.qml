@@ -39,6 +39,7 @@ Item {
             onFileUrlChanged: Qt.callLater(reload)
             onImageLoaded: requestPaint()
             onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
             onPaint: {
                 if (!isImageLoaded(fileUrl) || width < 2)
                     return

@@ -48,6 +48,9 @@ def backdrop(scene, screen):
         ("launcher", (w - 556) // 2, (h - 304) // 2, 556, 304, 5, 23),
         ("dock", 0, h - 84, w, 74, 3, 12),
     ]
+    if (Path(__file__).parent / "assistant").is_dir():
+        pw, ph = min(852, w), min(522, h)
+        panels.append(("picker", (w - pw) // 2, (h - ph) // 2, pw, ph, 12, 38))
     wallpaper = None
     for kind, x, y, width, height, near, far in panels:
         target = directory / f"{kind}-{scene.stem}-{w}x{h}.png"

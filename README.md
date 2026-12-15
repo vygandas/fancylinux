@@ -8,16 +8,19 @@ should keep working with the network disconnected.
 
 **Status · 15 December 2026**
 
-The [live desktop preview](docs/live-test.md) boots Kubuntu with FancyLinux
-artwork, Plasma panels and a local app launcher. You can try it in VirtualBox
-without installing Linux. The offline AI assistant and a permanent installer
-are planned for later builds.
+The [Harness preview](docs/live-test.md#try-the-offline-assistant) runs an
+offline note assistant on the FancyLinux desktop. Open the launcher with
+**Super + Space**, choose **Summarize a note** and try the sample or pick
+a short text file. You can open both the source and the saved summary in Kate.
 
-![Silver wallpaper picker with Midnight selected and a floating dock](docs/images/silver-glass.png)
+The virtual machine has no network adapter. It boots from a live ISO, so
+changes disappear at shutdown. A permanent installer is still planned.
 
-The [Silver file manager](docs/images/silver-files.png) shows the new window
-controls and spacing. Compare it with the earlier Dusk [file manager](docs/images/dusk-files.png)
-and [terminal](docs/images/dusk-terminal.png). All screenshots come from VirtualBox.
+![The Harness note picker with a translucent sidebar and the Home folder in grid view](docs/images/harness-picker.png)
+
+See the [note list](docs/images/harness-documents.png) and the [offline summary](docs/images/harness-summary.png).
+Earlier VirtualBox captures show the Silver [wallpaper picker](docs/images/silver-glass.png)
+and [file manager](docs/images/silver-files.png) and the Dusk [terminal](docs/images/dusk-terminal.png).
 
 ## What we decided
 
@@ -32,13 +35,9 @@ and [terminal](docs/images/dusk-terminal.png). All screenshots come from Virtual
 
 ## Next milestone
 
-Boot a clean Kubuntu virtual machine, install the FancyLinux desktop and
-assistant packages, then disconnect the network. Press **Super + Space**,
-select a local note and ask for a summary. Open the source from the result.
-Stop the model and confirm the same shortcut still launches ordinary apps.
-
-Once that works, test the same experience after a fresh installation from
-`FancyLinux-0.1.iso`.
+Run the same note task on a schedule, with a history of saved results and a
+way to pause it. Test recovery if the note changes, the session locks or the
+model is missing. Then test the same experience after a clean installation.
 
 ## Project notes
 
