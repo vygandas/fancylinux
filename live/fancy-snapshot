@@ -1,0 +1,292 @@
+#!/usr/bin/python3 -I
+"""Opt-in Btrfs system checkpoints for the installed FancyLinux desktop."""
+
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+from contextlib import contextmanager, ExitStack
+from datetime import datetime, timezone
+from pathlib import Path
+from uuid import uuid4
+
+
+STORE = ".fancylinux-snapshots"
+NAME = re.compile(r"[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}")
+UUID = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def run(*args):
+    return subprocess.check_output(args, text=True, env={"LC_ALL": "C", "PATH": "/usr/sbin:/usr/bin"}).strip()
+
+
+def mounts():
+    columns = "TARGET,FSTYPE,FSROOT,UUID,VFS-OPTIONS"
+    return json.loads(run("/usr/bin/findmnt", "-J", "-l", "-o", columns))["filesystems"]
+
+
+def mount_at(table, path):
+    rows = [r for r in table if r["target"] == str(path)]
+    require(len(rows) == 1, f"Expected exactly one mount at {path}.")
+    return rows[0]
+
+
+def check_btrfs(mount, subvolume):
+    require(mount["fstype"] == "btrfs" and mount["fsroot"] == subvolume
+            and UUID.fullmatch(mount["uuid"] or ""),
+            f"Expected a Btrfs mount at {mount['target']} with filesystem root {subvolume}.")
+    return mount["uuid"]
+
+
+def require_dir(path):
+    info = path.lstat()
+    require(stat.S_ISDIR(info.st_mode) and info.st_uid == 0 and not info.st_mode & 0o022,
+            f"Expected a real, root-owned directory at {path} without group or public write access.")
+
+
+def installed(table, cmdline):
+    fsid = check_btrfs(mount_at(table, "/"), "/@")
+    require(check_btrfs(mount_at(table, "/home"), "/@home") == fsid,
+            "Expected @ and @home on the same filesystem.")
+    require(re.search(r"(?:^| )rootflags=subvol=/?@(?: |$)", cmdline)
+            and "subvolid=" not in cmdline, "Boot must select @ by name.")
+    boot = None
+    for row in table:
+        path = row["target"]
+        if path == "/boot":
+            require(boot is None and row["fstype"] == "ext4" and row["fsroot"] == "/"
+                    and UUID.fullmatch(row["uuid"] or ""),
+                    "Only an ext4 partition is supported for a separate /boot.")
+            boot = row["uuid"]
+        if path == "/boot/efi":
+            continue
+        # Kubuntu's Firefox snap binds the system dictionaries back into /var.
+        # Their source is already part of @. Keep all other /var mounts blocked.
+        if (path == "/var/snap/firefox/common/host-hunspell"
+                and row["fstype"] == "btrfs" and row["uuid"] == fsid
+                and row["fsroot"] == "/@/usr/share/hunspell"
+                and {"ro", "noexec"}.issubset(row["vfs-options"].split(","))):
+            continue
+        require(not re.match(r"^/(?:etc|usr|var|opt)(?:/|$)|^/boot/", path),
+                f"Separate system mount {path} would not roll back with @.")
+    return fsid, boot
+
+
+@contextmanager
+def top_level(fsid):
+    # No persistent fstab entry, and the checkpoint store stays outside @.
+    # Never recursively clean up a mount point, even when unmount fails.
+    top = Path(tempfile.mkdtemp(dir="/run", prefix="fancy-"))
+    try:
+        run("/usr/bin/mount", "-t", "btrfs", "-o", "subvolid=5,nodev,nosuid,noexec",
+            "UUID=" + fsid, top)
+        try:
+            require(check_btrfs(mount_at(mounts(), top), "/") == fsid, "Wrong filesystem mounted.")
+            require_dir(top)
+            yield top
+        finally:
+            run("/usr/bin/umount", top)
+    finally:
+        if not top.is_mount():
+            top.rmdir()
+
+
+def boot_digest(directory):
+    # An encrypted installation has a separate /boot. It is not snapshotted.
+    # Fail closed on changes, except GRUB's mutable boot-success marker.
+    digest = hashlib.sha256()
+    for base, directories, files in os.walk(directory, onerror=raise_error):
+        # The installed OS mounts the separate EFI system partition here.
+        # Recovery checks only the ext4 partition, with the ESP unmounted.
+        if Path(base) == directory and "efi" in directories:
+            directories.remove("efi")
+        directories.sort()
+        for name in sorted(files + directories):
+            path = Path(base) / name
+            relative = path.relative_to(directory)
+            if str(relative) == "grub/grubenv":
+                continue
+            mode = path.lstat().st_mode
+            if stat.S_ISDIR(mode):
+                continue
+            digest.update(os.fsencode(relative) + b"\0")
+            if stat.S_ISLNK(mode):
+                digest.update(b"L" + os.fsencode(os.readlink(path)) + b"\0")
+            else:
+                require(stat.S_ISREG(mode), f"Unexpected entry {path} on the boot partition.")
+                with path.open("rb") as stream:
+                    digest.update(b"F" + hashlib.file_digest(stream, "sha256").digest())
+    return digest.hexdigest()
+
+
+def raise_error(error):
+    raise error
+
+
+def stamp():
+    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
+
+
+def subvolume(path):
+    require_dir(path)
+    require(path.stat().st_ino == 256, f"Expected a Btrfs subvolume at {path}.")
+
+
+def check_root(root, boot=None):
+    subvolume(root)
+    require((root / "usr/share/fancylinux").is_dir(), "This root does not contain FancyLinux.")
+    entries = [cols for line in (root / "etc/fstab").read_text().splitlines()
+               if len(cols := line.split("#", 1)[0].split()) >= 4]
+    # A temporarily unmounted /boot must never be treated as part of @.
+    boot_entries = [(cols[0], cols[2]) for cols in entries if cols[1] == "/boot"]
+    require(boot_entries == ([(f"UUID={boot}", "ext4")] if boot else []),
+            "The separate boot partition must match the installed fstab.")
+    for mount, subvol in (("/", "@"), ("/home", "@home")):
+        options = [cols[3].split(",") for cols in entries if cols[1:3] == [mount, "btrfs"]]
+        require(len(options) == 1 and any(x in (f"subvol={subvol}", f"subvol=/{subvol}") for x in options[0])
+                and not any(x.startswith("subvolid=") for x in options[0]),
+                f"Expected one fstab entry for {mount} using subvol={subvol} by name.")
+
+
+@contextmanager
+def package_guard():
+    with ExitStack() as stack:
+        # Keep dpkg out of the snapshot window. Never remove lock files.
+        for name in ("lock-frontend", "lock"):
+            lock = stack.enter_context((Path("/var/lib/dpkg") / name).open("r+b"))
+            fcntl.lockf(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield
+
+
+def create(top, fsid, boot):
+    check_root(top / "@", boot)
+    store = top / STORE
+    store.mkdir(mode=0o700, exist_ok=True)
+    require_dir(store)
+    with package_guard():
+        digest = boot_digest(Path("/boot")) if boot else None
+        entry = store / stamp()
+        entry.mkdir(mode=0o700)
+        run("/usr/bin/btrfs", "subvolume", "snapshot", "-r", "/", entry / "root")
+        info = {"filesystem": fsid, "boot": boot, "digest": digest}
+        with (entry / "record.json").open("x") as stream:
+            json.dump(info, stream)
+        run("/usr/bin/sync", "-f", top)
+        print("Created read-only system snapshot", entry.name, "on", fsid)
+
+
+def show(top):
+    store = top / STORE
+    if store.exists():
+        require_dir(store)
+        for entry in sorted(store.iterdir()):
+            if NAME.fullmatch(entry.name) and not entry.is_symlink() and (entry / "record.json").is_file():
+                print(entry.name)
+    print("System snapshots exclude @home, separate mounts and nested subvolumes.")
+
+
+def offline(top, table):
+    require(mount_at(table, "/")["fstype"] == "overlay"
+            and Path("/cdrom/casper/filesystem.squashfs").is_file(),
+            "Use the FancyLinux live USB for offline recovery.")
+    require(top.is_absolute() and top.resolve() == top and top.parent == Path("/mnt"),
+            "Mount the top level directly under /mnt, with no symlinks.")
+    fsid = check_btrfs(mount_at(table, top), "/")
+    for row in table:
+        if row["target"] == str(top):
+            continue
+        require(row["uuid"] != fsid and not row["target"].startswith(str(top) + "/"),
+                "Unmount all other views of this filesystem and any nested mounts first.")
+    require_dir(top)
+    return fsid
+
+
+def restore(top, table, name, boot, confirm):
+    fsid = offline(top, table)
+    require(NAME.fullmatch(name), "Supply the exact snapshot ID from the list.")
+    entry = top / STORE / name
+    for path in (top / STORE, entry):
+        require_dir(path)
+    subvolume(top / "@home")
+    current, snapshot = top / "@", entry / "root"
+    record = entry / "record.json"
+    require(stat.S_ISREG(record.lstat().st_mode) and record.stat().st_size <= 1024, "Invalid record.")
+    metadata = json.loads(record.read_text())
+    require(isinstance(metadata, dict) and set(metadata) == {"filesystem", "boot", "digest"}
+            and metadata["filesystem"] == fsid, "Snapshot record does not match the selected filesystem.")
+    for path in (current, snapshot):
+        check_root(path, metadata["boot"])
+    require(run("/usr/bin/btrfs", "property", "get", "-ts", snapshot, "ro") == "ro=true",
+            "Snapshot is not read-only.")
+    if metadata["boot"]:
+        require(boot and boot.is_absolute() and boot.resolve() == boot and boot.parent == Path("/mnt"),
+                "Mount the matching /boot read-only directly under /mnt and pass --boot.")
+        row = mount_at(table, boot)
+        require(row["uuid"] == metadata["boot"] and row["fstype"] == "ext4" and row["fsroot"] == "/"
+                and "ro" in row["vfs-options"].split(","), "Expected the original read-only boot partition.")
+        require(not any(other["target"].startswith(str(boot) + "/")
+                        or (other is not row and other["uuid"] == row["uuid"]) for other in table),
+                "Unmount other views of the boot partition and any nested mounts first.")
+        require(boot_digest(boot) == metadata["digest"],
+                "Boot files have changed. Restore a matching boot backup before attempting rollback.")
+    else:
+        require(not boot and metadata["digest"] is None, "Unexpected separate boot partition.")
+    print("Selected filesystem", fsid, "and snapshot", name)
+    if not confirm:
+        print("Dry run only. Review the target and repeat with --confirm", fsid, "to replace @.")
+        return
+    require(confirm == fsid, "Confirmation must match the filesystem UUID.")
+    previous = top / ("@before-" + stamp())
+    require(not os.path.lexists(previous), "Recovery destination already exists.")
+    run("/usr/bin/btrfs", "subvolume", "snapshot", snapshot, previous)
+    run("/usr/bin/sync", "-f", top)
+    # No deletion or fallback copy. Both directory names survive the atomic swap.
+    run("/usr/bin/mv", "--exchange", "--no-copy", "--no-target-directory", "--", previous, current)
+    print("Switched @. The previous root remains at", previous)
+    run("/usr/bin/sync", "-f", top)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    commands.add_parser("create", help="take a read-only checkpoint on the installed system")
+    listing = commands.add_parser("list", help="list checkpoints")
+    listing.add_argument("--top", type=Path, help="offline top-level Btrfs mount under /mnt")
+    rollback = commands.add_parser("restore", help="preview an offline rollback from the live USB")
+    rollback.add_argument("id")
+    rollback.add_argument("--top", type=Path, required=True)
+    rollback.add_argument("--boot", type=Path, help="read-only mount of the separate boot partition")
+    rollback.add_argument("--confirm", metavar="FILESYSTEM-UUID", help="perform the exchange")
+    args = parser.parse_args()
+    require(os.geteuid() == 0, "Run this command with sudo.")
+    table = mounts()
+    if args.action == "restore":
+        restore(args.top, table, args.id, args.boot, args.confirm)
+    elif args.action == "list" and args.top:
+        print("Filesystem", offline(args.top, table))
+        show(args.top)
+    else:
+        fsid, boot = installed(table, Path("/proc/cmdline").read_text().strip())
+        with top_level(fsid) as top:
+            if args.action == "create":
+                create(top, fsid, boot)
+            else:
+                show(top)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        sys.exit(f"fancy-snapshot: {error}")

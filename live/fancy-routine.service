@@ -1,0 +1,11 @@
+[Unit]
+Description=Check the local Harness note schedule
+ConditionPathExists=%E/fancylinux/routine.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/share/fancylinux/routine.py --due
+TimeoutStartSec=200
+Nice=10
+NoNewPrivileges=true
+UMask=0077

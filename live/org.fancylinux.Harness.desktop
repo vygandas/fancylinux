@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Harness
+GenericName=Harness Control Center
+Comment=Chat offline, configure agents and local models, and review routines
+Exec=/usr/bin/python3 /usr/share/fancylinux/control.py
+Icon=/usr/share/fancylinux/icons/harness.svg
+Terminal=false
+Categories=Utility;
+StartupNotify=true

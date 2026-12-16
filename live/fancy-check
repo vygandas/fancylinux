@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Read-only post-install checks. No serials, user names, logs or network requests.
+set -euo pipefail
+export LC_ALL=C PATH=/usr/sbin:/usr/bin:/sbin:/bin
+if [[ $(findmnt -rn -o FSTYPE /) == overlay ]] || grep -qE 'boot=casper|layerfs-path=' /proc/cmdline; then
+    echo "Live session. Remove the installer and boot the installed disk to run these checks."
+    exit 2
+fi
+status=0
+for component in desktop harness model sdk; do
+    version=$(dpkg-query -W -f='${db:Status-Status} ${Version}' "fancylinux-$component" 2>/dev/null || true)
+    if [[ $version == installed\ * ]]; then
+        printf 'OK    %-10s %s\n' "$component" "${version#installed }"
+    else
+        echo "FAIL  fancylinux-$component is missing or incomplete"
+        status=1
+    fi
+done
+for file in /usr/share/fancylinux/{Harness.qml,Updates.qml,assistant/model.gguf,assistant/{runner,vulkan}/llama-completion} \
+            /usr/bin/{fancy-gpu-test,fancy-snapshot}; do
+    if [[ ! -s "$file" ]]; then
+        echo "FAIL  Missing $file"
+        status=1
+    fi
+done
+if [[ -d /sys/firmware/efi ]]; then
+    echo 'OK    UEFI boot'
+else
+    echo 'INFO  Legacy boot'
+fi
+root=$(findmnt -rn -o SOURCE /)
+if lsblk -srno TYPE "${root%%\[*}" 2>/dev/null | grep -Fx crypt >/dev/null; then
+    echo 'OK    Encrypted root mapping active'
+else
+    echo 'INFO  Root encryption not detected'
+fi
+if [[ $(findmnt -rn -o FSTYPE,FSROOT /) == 'btrfs /@' &&
+      $(findmnt -rn -o FSTYPE,FSROOT /home) == 'btrfs /@home' &&
+      $(findmnt -rn -o UUID /) == "$(findmnt -rn -o UUID /home)" ]]; then
+    echo 'OK    Btrfs @ and @home on the same filesystem'
+else
+    echo 'INFO  Expected Btrfs snapshot layout not found'
+fi
+if [[ -f "$HOME/.config/fancylinux-initialized" ]]; then
+    echo 'OK    FancyLinux desktop initialized for this account'
+else
+    echo 'INFO  Desktop defaults marker absent. Check the first Plasma login.'
+fi
+if [[ -e /dev/nvidiactl ]]; then
+    echo 'INFO  NVIDIA driver visible. Run fancy-gpu-test to check inference.'
+else
+    echo 'INFO  CPU mode. No NVIDIA driver device visible.'
+fi
+exit "$status"

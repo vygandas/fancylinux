@@ -1,0 +1,42 @@
+# Developer workstation
+
+The workstation edition adds `fancylinux-devtools` to the installed system.
+The standard desktop can run without this optional package.
+
+| Included | How to use it |
+| --- | --- |
+| Ubuntu Git, Git LFS, GitHub CLI, Python 3 and build-essential | Check `git --version`, `git lfs version`, `gh --version` and `python3 --version`. Authenticate GitHub separately when needed. |
+| Ubuntu Docker Engine, Compose v2 and Buildx | Check `docker compose version` and `docker buildx version`. Inspect the daemon with `sudo docker info` when needed. |
+| Node 24.24.0, npm 11.21.3, Corepack 0.37.0, pnpm 10.33.0 and Yarn 1.22.22 | A login shell or Plasma session adds `/opt/fancylinux/toolchain/bin` to PATH. Use the project's own package manager and lockfile. |
+| OpenCode 1.19.6 with local llama.cpp | Start **OpenCode (local)** or run `fancy-code` in your project directory. |
+
+## Run a local coding session
+
+1. In **Harness → Models**, select a tested model or use Automatic. For
+   larger models see [optional model packs](model-packs.md).
+2. Run `fancy-code --check` for a local reply in a temporary project.
+3. Open **OpenCode (local)** for the starter folder
+   `~/Documents/Harness/Code`, or open a terminal in your own checkout
+   and run `fancy-code`. The wrapper starts a private loopback model server
+   and configures OpenCode for this session. Review proposed edits and
+   shell commands before approving them.
+
+The plain `opencode` command uses its own settings. The local profile comes
+from `fancy-code`. See [project toolchains](project-toolchains.md) for
+workspace setup, browser dependencies and optional Android tools.
+
+## Communications
+
+`fancy-get-communications both "$HOME/Downloads"` downloads and verifies
+the official Slack and Discord packages. Substitute `slack` or `discord` for
+one app. Review the [install and update behavior](communications.md) before
+installing. The clients require an account and network access.
+
+## Check the installer image
+
+From a trusted checkout on Linux or WSL, run
+`bash tests/smoke-workstation.sh /path/to/your.iso` as a regular user. The
+test expects the cached Kubuntu filesystem used for the build. It checks
+the signed offline install plan, verifies package downloads and runs
+version probes on temporary copies of the packaged binaries. It does
+not install software or start Docker, a model server or a desktop session.

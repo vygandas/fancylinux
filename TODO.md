@@ -3,20 +3,58 @@
 [Project overview](README.md) · [Desktop design](docs/desktop.md) · [Development plan](docs/development.md)
 
 The target is a fresh installation where chat and dictation work on the
-first boot with the network disconnected. Checked items are working in the
-[live desktop preview](docs/live-test.md).
+first boot with the network disconnected. Checked items record completed
+builds, package checks or VM tests. See [Developer Preview results](docs/developer-preview.md)
+for the scope of each installer test.
+
+## Installation
+
+- [x] Boot FancyLinux from a writable EFI virtual disk with no DVD or network.
+  Verify that the result, history and paused schedule survive a reboot.
+- [x] Build a hybrid BIOS/UEFI [installer](docs/developer-preview.md) with
+  Calamares, a password-protected user, optional LUKS2 and a Btrfs layout.
+- [x] Build and test a signed offline [APT archive](docs/packages.md) and
+  package the Updates app, Driver Manager shortcut and GPU check.
+- [x] Verify encrypted boot without installation media, login, screen locking
+  and offline chat on the installed guest.
+- [x] Apply an authenticated offline upgrade to an existing account in the VM.
+- [x] Restore an [encrypted Btrfs snapshot](docs/images/preview-recovery.png)
+  on dev2. Confirm a later system marker disappears, a later home file
+  survives, and reboot, unlock and login work.
+- [ ] Exercise an interrupted update and a changed boot partition on a
+  disposable disk using the [recovery checklist](docs/recovery.md#acceptance-test).
+- [x] Verify the signed archive on the dev3 ISO and the 52-package offline install plan
+  with the [workstation smoke test](tests/smoke-workstation.sh).
+- [ ] Complete a fresh dev3 VM installation, reboot without the ISO and
+  check the developer tools and local coding session as the new user.
+- [ ] Set up a long-lived release signing process and publish verified
+  updates and checksums under fancylinux.com.
+- [ ] Test offline installation and NVIDIA acceleration on the second PC.
 
 ## Harness
 
 The [Harness design](docs/harness.md) covers the operating system, desktop
 tools, local models and how a task moves from assignment to a verified result.
 
+- [x] Make Fancy the main orchestrator. Let users [build specialists](docs/agents.md)
+  with prompts, tool permissions and nested teams. Allow direct
+  chats and named handoffs. Show the path and actual tools used.
+- [ ] Allow a parent to review a specialist's result, ask follow-up questions
+  and combine several independent answers. Keep a shared budget for each run.
+- [ ] Preview file changes in chat, require approval for the specific change,
+  verify the result and offer undo.
 - [ ] Accept one-time tasks, recurring schedules such as every weekday and
   event triggers. Save the goal, scope and completion criteria for each job.
-- [ ] Build local screen and window observation tools. Combine accessible
-  UI elements with screenshots, OCR and vision models.
-- [ ] Support mouse movement, clicking, dragging, scrolling, typing and
-  shortcuts with a check that input goes to the intended app.
+- [ ] Verify public browser research on the installed guest with a linked
+  source. Keep a clear distinction between a thread and an indexed preview.
+- [x] Move the pointer, click, drag and capture the screen from Harness
+  inside Plasma through a temporary desktop portal session.
+- [ ] Combine local screen OCR with accessible UI elements and a vision model.
+- [ ] Read the active document name in Kate. Test focus changes, moved
+  windows and a locked session.
+- [ ] Verify pointer actions across applications. Add scrolling, typing and
+  shortcuts with a check that input goes to the intended app. Require
+  approval for destructive actions and stop when the target is uncertain.
 - [ ] Explore optional system audio and microphone input with separate
   controls, an active indicator and a stop action.
 - [ ] Load and switch local models on demand for vision, speech and reasoning.
@@ -24,8 +62,10 @@ tools, local models and how a task moves from assignment to a verified result.
   pause, takeover, recovery after interruption and a local history of results.
 - [x] Run a one-time offline summary, verify the saved file and open it in
   Kate. Keep the original unchanged and preserve edits across retries.
-- [ ] Demonstrate the offline daily note task, then the recording-to-brief
-  routine. Verify saved output before reporting success.
+- [x] Schedule the offline note task in Harness, pause it and open results
+  from the local history.
+- [ ] Demonstrate the recording-to-brief routine. Verify saved output
+  before reporting success.
 
 ## Window styling and terminal
 
@@ -50,12 +90,20 @@ tools, local models and how a task moves from assignment to a verified result.
 
 ## Preinstalled apps
 
+- [ ] Preinstall [everything from ArtCraft](docs/artcraft.md), including
+  Studio, Launcher, all 17 current Crafting Apps and future releases.
+  Run the [catalog check](docs/artcraft.md#check-before-every-iso-and-update-release)
+  before every ISO and update. Add new apps for fresh and existing installs.
+- [ ] Test driving the ArtCraft apps from Harness, opening the same editable
+  project by hand and continuing where the agent left off.
 - [ ] **WhisperX** — package the speech engine and model files for offline
   transcription. Test it on a recording made in OBS.
 - [ ] **Google Chrome**, **Firefox**, **Chromium** and **Brave** — include all
   four browsers and let the user choose the default.
 - [ ] **Visual Studio Code** — include the Microsoft build and test opening a
   local project from Dolphin.
+- [x] Provide a [download and verification helper](docs/communications.md)
+  for Slack and Discord. Leave installation and account sign-in to the user.
 - [ ] Record the source, version, update method and redistribution terms for
   each package and model before sharing an ISO. Measure the installed size.
 
@@ -74,7 +122,15 @@ tools, local models and how a task moves from assignment to a verified result.
 
 ### Developer tools
 
-- [ ] Preinstall Node.js LTS with **npm**, **pnpm** and **Yarn**.
+- [x] Package [workstation tools](docs/workstation.md) for dev3, including
+  Git, Git LFS, GitHub CLI, build-essential, Python 3 and Docker with
+  Compose v2 and Buildx.
+- [x] Package Node 24.24.0 with **npm**, **Corepack**, **pnpm 10.33.0**
+  and **Yarn 1.22.22**. Check their versions offline.
+- [x] Package OpenCode 1.19.6, the local `fancy-code` launcher and CPU
+  and Vulkan model servers.
+- [ ] Validate both [project toolchains](docs/project-toolchains.md)
+  in a fresh installed account with disposable development data.
 - [ ] Include **OpenSpec** and **Beads** for specifications and task tracking.
 - [ ] Include **OpenAI Codex CLI** and **Claude Code**. Keep sign-in optional
   and leave credentials out of the image. Keep the offline desktop assistant
@@ -84,17 +140,21 @@ tools, local models and how a task moves from assignment to a verified result.
 
 ## Local models and chat
 
-- [ ] Preinstall multiple local LLMs. Start by comparing the four-bit Qwen3
-  8B and 14B candidates in the [development plan](docs/development.md).
+- [ ] Preinstall multiple local LLMs. Start with four-bit Qwen3 4B and
+  compare 8B and 14B candidates in the [development plan](docs/development.md).
   Measure response time and peak VRAM on the 5080 and the target PC.
 - [ ] Test a shared local model service with `llama.cpp`. Let chat and the
   launcher use the same loaded model. Check whether dictation still works
   while the larger model is running.
-- [ ] Try existing open-source chat clients before building one. Compare
-  candidates such as Jan and GPT4All for offline startup, local model
+- [ ] Compare the native chat with open-source clients such as Jan and
+  GPT4All for offline startup, local model
   switching, conversation privacy and integration with Plasma.
-- [ ] Open chat from **Super + Space**. Show the selected model, provide a
+- [x] Open chat from **Super + Space**. Show the selected model, provide a
   stop button and keep ordinary app search available when the model unloads.
+- [x] Choose among tested dense Qwen3 GGUFs using available RAM and VRAM.
+  Enable automatic NVIDIA Vulkan layer placement with CPU fallback.
+- [ ] Benchmark throughput, context size, tool accuracy and simultaneous OBS
+  recording on the two physical GPUs before recommending a model.
 - [ ] **Evaluate LangChain Deep Agents CLI** for multi-step tasks. Compare
   it with direct local model calls on the same note-summary and file-sorting
   tasks. Check local tool calling, latency, offline operation, file scope

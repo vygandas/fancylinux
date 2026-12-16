@@ -1,0 +1,9 @@
+[Unit]
+Description=Check the Harness routine each minute while signed in
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=2s
+
+[Install]
+WantedBy=timers.target

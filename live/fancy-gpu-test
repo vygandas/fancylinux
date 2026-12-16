@@ -1,0 +1,28 @@
+#!/usr/bin/python3 -I
+"""Verify a real offline offload with the installed model, without logging prompts."""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+root = Path("/usr/share/fancylinux")
+sys.path.insert(0, str(root))
+from inference import command, completion
+
+payload = root / "assistant"
+args = command(payload)
+if "--device" not in args:
+    sys.exit("NVIDIA Vulkan unavailable or VRAM low. Check the driver or close GPU apps. CPU mode is available.")
+args[args.index("-lv") + 1] = "3"
+args[args.index("-n") + 1] = "16"
+try:
+    result = subprocess.run(args, cwd=payload / "vulkan", input=(
+        b"<|im_start|>user\nSay Ready.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"),
+        capture_output=True, check=True, timeout=60)
+    completion(result.stdout)
+    count = re.search(rb"offloaded (\d+)/\d+ layers to GPU", result.stderr)
+    if not count or not int(count[1]):
+        sys.exit("Could not verify an NVIDIA layer offload.")
+except (OSError, ValueError, subprocess.SubprocessError):
+    sys.exit("The offline NVIDIA inference test did not complete.")
+print(f"NVIDIA Vulkan verified. {int(count[1])} model layers ran on the GPU.")

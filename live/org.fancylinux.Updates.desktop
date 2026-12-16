@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=FancyLinux Updates
+GenericName=Software Updates and Drivers
+Comment=Review local package versions and open Discover or Driver Manager
+Exec=/usr/bin/python3 -I -B /usr/share/fancylinux/updates.py
+Icon=/usr/share/fancylinux/icons/settings.svg
+Terminal=false
+Categories=System;Settings;
+Keywords=updates;upgrades;drivers;NVIDIA;Discover;
+StartupNotify=true

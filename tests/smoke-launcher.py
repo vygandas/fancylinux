@@ -30,7 +30,8 @@ def smoke(tmp):
     assert summary.available, "Run bash scripts/prepare-assistant.sh first"
     engine = QQmlApplicationEngine()
     actions = Launcher(True)
-    assert [it["key"] for it in actions.search("")] == ["summary", "downloads", "wallpaper", "disk"]
+    assert [it["key"] for it in actions.search("")] == ["chat", "downloads", "wallpaper", "disk"]
+    assert actions.search("summary")[0]["key"] == "summary"
     engine.rootContext().setContextProperty("launcher", actions)
     engine.rootContext().setContextProperty("noteTask", summary)
     # Mirror the ISO's asset layout without modifying the source tree.
@@ -46,6 +47,8 @@ def smoke(tmp):
         QTest.qWait(80)
 
     QTest.qWait(300)
+    for ch in "summarize":
+        QTest.keyClick(window, ch)
     key(Qt.Key.Key_Return)
     assert window.property("page") == "summary" and summary.body == original.decode()
     QTest.mouseClick(window, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, QPoint(505, 145))
@@ -68,6 +71,8 @@ def smoke(tmp):
     key(Qt.Key.Key_Escape)
     assert window.property("page") == "search" and not summary.view["busy"]
     assert not (docs / "Harness").exists()
+    for ch in "summarize":
+        QTest.keyClick(window, ch)
     key(Qt.Key.Key_Return)
     start = time.monotonic()
     key(Qt.Key.Key_Return)

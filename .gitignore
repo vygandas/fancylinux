@@ -2,5 +2,6 @@
 /.local/
 *.iso
 *.vdi
+*.raw
 *.vhdx
 __pycache__/

@@ -40,7 +40,9 @@ against all three, especially where the bright sky meets the mountains.
 Fancy is the launcher's assistant. [Harness](harness.md) coordinates the
 work across the operating system, including tasks that run on a schedule.
 
-**Super + Space** opens the launcher from any app. An app name should open
+**Super + Space** opens the launcher from any app. **Chat with Fancy**
+returns to [the OS chat](agents.md). Type “summarize” to find the original
+one-off summary action. An app name should open
 the app directly. A request such as “Summarize this note” should use the
 selected note and link back to it. “What’s using my disk space?” should
 explain measured storage usage and leave files untouched.

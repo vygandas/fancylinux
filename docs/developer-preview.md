@@ -1,0 +1,139 @@
+# FancyLinux Developer Preview
+
+[Overview](../README.md) · [Workstation](workstation.md) · [Build on Linux](self-hosting.md) · [Recovery](recovery.md) · [Updates](packages.md)
+
+The target is the **secondary PC** with about 32 GB RAM and an unconfirmed
+NVIDIA card. Use the Windows development PC to build and test in a VM.
+Keep the main system and its disks out of the installation.
+
+## What's in this image
+
+The hybrid ISO starts a live desktop with an **Install** action. It keeps
+Kubuntu's Calamares installer, account creation and disk selection.
+The installer uses a signed archive on the ISO for the four core FancyLinux
+packages and, in the workstation edition, a fifth package for development
+tools and its Ubuntu dependencies. The live user and
+live session launcher stay on the media. The installed account belongs to
+the sudo group. Automatic login is off by default.
+
+**Workstation dev3** is `FancyLinux-0.1.0~dev3.iso` (6.71 GB). It adds
+Git, Git LFS, GitHub CLI, Python 3, build-essential, Docker Engine,
+Compose v2 and Buildx. Node 24.24.0 comes with npm, Corepack, pnpm 10.33.0
+and Yarn 1.22.22. **OpenCode (local)** uses OpenCode 1.19.6 with the
+selected Harness model. See [workstation setup](workstation.md) and
+[project requirements](project-toolchains.md).
+
+The 16 December workstation image is 6,705,512,448 bytes. Its SHA-256 is
+`986e6c59cd186e34072e6e0472c5d8b7baa38326e07fcc8be0874691e091b80e`.
+This identifies one build. Rebuilding creates a fresh signing key and a
+different image digest.
+
+Run `fancy-get-communications both "$HOME/Downloads"` to download and
+verify the vendor packages with the [Slack and Discord helper](communications.md).
+The clients require separate installation and online sign-in.
+
+See the [live desktop](images/preview-live.png) and the
+[offline installer](images/preview-installer.png) running in VirtualBox.
+
+This is a local development build. The media uses a disposable signing key.
+Its checksum detects transfer errors. Verify the source of the ISO separately.
+No public FancyLinux repository, production signing key or domain configuration
+is included. [ArtCraft](artcraft.md) and other [planned apps](../TODO.md#preinstalled-apps)
+are future additions.
+
+## What we verified on 16 December 2026
+
+| Test | Result |
+| --- | --- |
+| Offline installation | [Calamares completed](images/preview-finished.png) using the dev1 ISO and one blank virtual disk. Normal installation, LUKS2, Btrfs, no swap and a personal password were selected. |
+| Boot and login | With the DVD removed, the VM asked for the encryption passphrase and then the account password. Plasma locked and unlocked again. |
+| First desktop | [Harness answered a question](images/preview-chat.png) with the network adapter disabled. Inference used the CPU. |
+| Offline upgrade | [APT upgraded the desktop and Harness](images/preview-upgrade.png) from dev1 to dev2 with 28.4 MB of packages. The model and SDK versions stayed unchanged. |
+| Installer and upgrade parity | All four packages extracted from the dev2 ISO matched the dev2 update archive byte for byte. |
+| Installed checks | [fancy-check and snapshot creation](images/preview-check.png) confirmed UEFI, an encrypted mapping and separate Btrfs root and home subvolumes. |
+| Encrypted recovery | [Restoring the dev2 snapshot](images/preview-recovery.png) removed a later marker in `/etc` and preserved a later home file. Reboot, unlock and login passed. |
+| Workstation dev3 ISO | The [offline package test](../tests/smoke-workstation.sh) verified the signed archive, resolved and checked all 52 packages in the install plan, and ran version checks for Node tools, OpenCode and both CPU and Vulkan model servers. |
+| Workstation updates | All five FancyLinux packages in the dev3 ISO matched the separately built update archive byte for byte. Simulated updates selected the developer package only for an existing workstation installation. |
+
+The dev3 package test used an isolated APT simulation and temporary
+extracted binaries. A fresh dev3 VirtualBox installation is still under
+test. Verify Secure Boot, the graphics driver and sustained GPU performance
+on the secondary PC before relying on this image for daily work.
+
+## Test in VirtualBox first
+
+From the repository root on Windows, with the ISO and the matching
+`.iso.sha256` file under `.local/iso/`, run the following in PowerShell.
+
+```powershell
+$guest = .\scripts\start-installer.ps1 -Name FancyLinux-Installer-check -Iso 'FancyLinux-0.1.0~dev3.iso'
+$guest
+```
+
+This checks the digest and creates a fresh headless EFI VM with one empty
+64 GiB VDI, 8 GiB of RAM, no network and no shared folders. Choose a new
+name for every run. Use VirtualBox's **Show** action to use it interactively.
+The [Linux workflow](self-hosting.md#test-installation-and-first-boot) uses
+QEMU. Both tests keep the installer away from physical storage.
+
+## Prepare the secondary PC
+
+1. Back up the secondary PC and check that you can restore the backup.
+   Have a separate recovery drive ready. Use a spare SSD and disconnect any
+   other data drives before installation. Verify the ISO digest against
+   the build record. Use only a `FancyLinux-<version>.iso` created by
+   [build-installer.sh](../scripts/build-installer.sh).
+2. Write the full image with a USB imaging utility to an expendable stick
+   with enough capacity. The current build fits on an 8 GB stick. Imaging
+   erases that stick. Check the target by model and capacity before writing.
+3. On the secondary PC, use the one-time UEFI boot menu. Start the live
+   desktop and check the display, keyboard, mouse, storage and network
+   hardware. Safe graphics is available from the boot menu. Disconnect
+   networking to test the offline path.
+4. Choose **Install**, check language and keyboard, and use the normal package
+   selection. Check the destination SSD by model and size again. Only use
+   whole-disk erase on an empty or backed-up drive you intend to replace.
+   Stop if you cannot identify the target.
+5. For [snapshot recovery](recovery.md), use Btrfs with no swap.
+   Choose encryption to enable LUKS2 for the data volume. Keep its unique
+   passphrase somewhere safe off-device. EFI and the separate boot partition
+   remain unencrypted. Create your own account with a different password.
+   Review the final list of disk changes before confirming.
+6. Remove installation media at shutdown and start from the SSD. Verify
+   unlock, login, screen lock and restart. Keep the USB for recovery.
+
+## First boot and updates
+
+Run `fancy-check` in Konsole for a read-only summary of the installed
+packages, boot mode, encryption, snapshot layout and driver visibility.
+The command does not contact the network. For the raw package and mount
+details use these commands.
+
+```bash
+dpkg-query -W 'fancylinux-*'
+findmnt -no FSTYPE,FSROOT /
+findmnt -no FSTYPE,FSROOT /home
+```
+
+For Btrfs expect `/@` and `/@home`. Check [snapshot creation and recovery](recovery.md)
+in a disposable guest before depending on it. A snapshot on this disk cannot
+recover from a failed SSD. Keep an independent backup.
+
+- **Harness → Chat** works offline with Qwen3 0.6B. Test a new chat, an agent
+  handoff and a reboot with persistent preferences.
+- **Workstation** users can run `fancy-code --check` for one offline reply
+  in a temporary project. Use `fancy-code` in a checkout to start a local
+  session. The [workstation guide](workstation.md) lists the tool checks.
+- **Updates** reads the local APT cache. Open Discover to refresh and review
+  Ubuntu updates. A restart may be needed. The [package guide](packages.md)
+  covers the future public channel. For today's builds use a
+  [signed offline update](offline-updates.md).
+- **Updates → Driver Manager** opens Kubuntu's driver tool. A driver download
+  can require internet access. Follow any signing or enrollment prompts for
+  the chosen driver. After restarting, **Test GPU** or `fancy-gpu-test` runs
+  a short offline inference and checks for actual GPU layer placement.
+- **Harness → Models** shows available memory. Start with the
+  [optional 4B model](model-packs.md) and check [Automatic](agents.md#how-automatic-chooses)
+  before trying 8B. Repeat while recording or editing to measure the effect
+  of other GPU workloads. Record the card, free VRAM, response time and
+  stability. VirtualBox cannot verify the physical GPU.

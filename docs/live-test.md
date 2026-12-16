@@ -6,6 +6,9 @@ Both images boot Kubuntu 26.04.1 straight into a custom Plasma session.
 The Harness build adds a local model for short notes. App search, wallpaper
 changes and storage checks work independently of the model.
 
+To keep files and try the Harness Control Center across reboots, use the
+[persistent VM](installed-vm.md). The live guests below are disposable.
+
 ## Try it locally
 
 Select **FancyLinux-Harness** in VirtualBox Manager and click **Show**.
@@ -132,6 +135,7 @@ root in WSL for the Harness version. This can also be the only image you build.
 
 ```bash
 bash scripts/prepare-assistant.sh
+bash scripts/prepare-deepagents.sh
 bash scripts/build-live.sh FancyLinux-Harness --assistant
 ```
 
@@ -141,7 +145,10 @@ and the [llama.cpp CPU runtime](https://github.com/ggml-org/llama.cpp/releases/t
 It checks the pinned SHA-256 digests and stages the payload with both
 licenses under `.local/assistant/`. This folder and all ISO files stay out
 of Git. The build and the live session can run without a network after
-preparation. Keep the model-free build available by omitting `--assistant`.
+preparation. The [agent preparation script](../scripts/prepare-deepagents.sh)
+also downloads the pinned Python wheels for the [new chat interface](agents.md).
+The image build needs `unzip` to stage them. The original Harness live
+guest predates chat. Keep the model-free build available by omitting `--assistant`.
 
 ### Start a new guest
 

@@ -24,6 +24,7 @@ PlasmoidItem {
         Repeater {
             model: [
                 { label: "FancyLinux", app: "org.fancylinux.Launcher" },
+                { label: "Harness", app: "org.fancylinux.Harness" },
                 { label: "Files", app: "org.kde.dolphin" },
                 { label: "Wallpaper", app: "org.fancylinux.Wallpapers" },
                 { label: "Settings", app: "systemsettings" }

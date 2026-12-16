@@ -1,0 +1,201 @@
+#!/usr/bin/python3 -I
+"""Start one private OpenCode session backed by the local Harness model."""
+
+import argparse
+import http.client
+import json
+import os
+from pathlib import Path
+import secrets
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = Path("/usr/share/fancylinux")
+sys.path.insert(0, str(ROOT))
+from inference import cpu_fits, nvidia_device, RESERVE_MIB
+from local_models import resolve
+
+PAYLOAD = ROOT / "assistant"
+OPENCODE = "/usr/bin/opencode"
+HOST = "127.0.0.1"
+MODEL = "fancylinux/qwen3"
+CONTEXT = 8192
+
+
+def configuration(port, key, check):
+    permission = {"*": "ask", "edit": "ask", "bash": "ask", "glob": "allow", "grep": "allow",
+                  "read": {"*": "allow", "*.env": "deny", "*.env.*": "deny"},
+                  "external_directory": "deny", "webfetch": "deny", "websearch": "deny",
+                  "codesearch": "deny", "skill": "deny", "task": "deny"}
+    return {
+        "enabled_providers": ["fancylinux"], "model": MODEL, "small_model": MODEL,
+        "provider": {"fancylinux": {
+            "npm": "@ai-sdk/openai-compatible", "name": "FancyLinux",
+            "options": {"baseURL": f"http://{HOST}:{port}/v1", "apiKey": key},
+            "models": {"qwen3": {"name": "Harness · Local Qwen3", "tool_call": True,
+                                 "limit": {"context": CONTEXT, "output": 1024}}},
+        }},
+        "permission": {"*": "deny"} if check else permission,
+        "autoupdate": False, "share": "disabled", "lsp": False, "formatter": False,
+        "plugin": [], "mcp": {}, "snapshot": False,
+    }
+
+
+def environment(home):
+    # Allowlist terminal settings. Pass no host credentials, API keys, proxy
+    # overrides, tool configuration, llama.cpp switches or OpenCode sessions.
+    env = {k: os.environ[k] for k in ("TERM", "COLORTERM", "LANG", "LC_CTYPE") if k in os.environ}
+    env.update(HOME=str(home), PATH="/opt/fancylinux/toolchain/bin:/usr/local/bin:/usr/bin:/bin",
+               SHELL="/bin/bash",
+               XDG_CONFIG_HOME=str(home / "config"), XDG_CACHE_HOME=str(home / "cache"),
+               XDG_DATA_HOME=str(home / "data"), XDG_STATE_HOME=str(home / "state"),
+               XDG_RUNTIME_DIR=str(home), TMPDIR=str(home),
+               OPENCODE_CONFIG=str(home / "provider.json"), OPENCODE_PURE="1",
+               OPENCODE_DISABLE_PROJECT_CONFIG="1", OPENCODE_DISABLE_DEFAULT_PLUGINS="1",
+               OPENCODE_DISABLE_CLAUDE_CODE="1", OPENCODE_DISABLE_EXTERNAL_SKILLS="1",
+               OPENCODE_DISABLE_AUTOUPDATE="1", OPENCODE_DISABLE_MODELS_FETCH="1",
+               OPENCODE_DISABLE_LSP_DOWNLOAD="1", OPENCODE_DISABLE_EMBEDDED_WEB_UI="1",
+               DO_NOT_TRACK="1", OTEL_SDK_DISABLED="true", BUN_CONFIG_NO_TELEMETRY="1",
+               NPM_CONFIG_OFFLINE="true", HTTP_PROXY="http://127.0.0.1:1",
+               HTTPS_PROXY="http://127.0.0.1:1", NO_PROXY="localhost,127.0.0.1,::1")
+    return env
+
+
+def server_args(model, gpu, port, keyfile):
+    runner = PAYLOAD / ("vulkan" if gpu else "runner") / "llama-server"
+    threads = min(8, max(1, (os.cpu_count() or 1) // 2))
+    return [str(runner), "--offline", "--host", HOST, "--port", str(port),
+            "--no-webui", "--no-agent", "--api-key-file", str(keyfile),
+            "--alias", "qwen3", "-m", str(model), "-c", str(CONTEXT),
+            "-t", str(threads), "--parallel", "1", "--jinja",
+            "--chat-template-kwargs", '{"enable_thinking":false}',
+            *(["--device", gpu, "--fit", "on", "--fit-target", str(RESERVE_MIB)]
+              if gpu else ["--device", "none"])]
+
+
+def ready(process, port, key):
+    deadline = time.monotonic() + 120
+    while process.poll() is None and time.monotonic() < deadline:
+        conn = http.client.HTTPConnection(HOST, port, timeout=1)
+        try:
+            conn.request("GET", "/v1/models", headers={"Authorization": "Bearer " + key})
+            reply = conn.getresponse()
+            if reply.status == 200:
+                body = json.loads(reply.read(65536))
+                return (any(m["id"] == "qwen3" for m in body["data"])
+                        and process.poll() is None)
+            if reply.status != 503:
+                return False
+        except (OSError, http.client.HTTPException):
+            pass
+        except (KeyError, TypeError, ValueError):
+            return False
+        finally:
+            conn.close()
+        time.sleep(0.2)
+    return False
+
+
+def stop(process):
+    if process.poll() is None:
+        process.terminate()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+
+
+def client(home, env, check):
+    if check:
+        project = home / "example"
+        project.mkdir()
+        result = subprocess.run([OPENCODE, "run", "--pure", "--model", MODEL, "--format", "json",
+                                "Reply with only the word Ready."], cwd=project, env=env,
+                                stdin=subprocess.DEVNULL, capture_output=True, timeout=180)
+        events = [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
+        if (result.returncode or any(e.get("type") == "error" for e in events) or
+                not any(e.get("type") == "text" and "ready" in e["part"]["text"].casefold()
+                        for e in events)):
+            raise ValueError("OpenCode did not return the expected local test reply.")
+        print("Local Qwen3 answered Ready through OpenCode.")
+        return 0
+    return subprocess.call([OPENCODE, "--pure", "--model", MODEL], env=env)
+
+
+def session(home, check):
+    model = resolve(PAYLOAD)
+    gpu = nvidia_device(PAYLOAD)
+    env = environment(home)
+    # OpenCode 1.19.6 schedules an npm install in writable config directories.
+    config_dir = home / "config/opencode"
+    config_dir.mkdir(parents=True)
+    (config_dir / ".gitignore").touch()
+    config_dir.chmod(0o500)
+    key = secrets.token_hex(32)
+    keyfile = home / "key"
+    keyfile.write_text(key + "\n")
+    while True:
+        with socket.socket() as sock:
+            sock.bind((HOST, 0))
+            port = sock.getsockname()[1]
+        args = server_args(model, gpu, port, keyfile)
+        print(f"Starting local Qwen3 on {gpu or 'CPU'}…", file=sys.stderr, flush=True)
+        try:
+            process = subprocess.Popen(args, cwd=Path(args[0]).parent, env=env,
+                                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                       stderr=subprocess.DEVNULL)
+        except OSError:
+            process = None
+        if process:
+            try:
+                if ready(process, port, key):
+                    Path(env["OPENCODE_CONFIG"]).write_text(json.dumps(configuration(port, key, check)))
+                    return client(home, env, check)
+            finally:
+                stop(process)
+        if not gpu or not cpu_fits(model):
+            raise ValueError("Local model server unavailable. Check the developer package and free RAM.")
+        gpu = ""
+
+
+def workspace():
+    folder = Path.home().resolve() / "Documents/Harness/Code"
+    if folder.resolve() != folder:
+        raise ValueError("The starter workspace must be an ordinary directory.")
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    return folder
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="test one local reply in a temporary project")
+    mode.add_argument("--workspace", action="store_true", help="open ~/Documents/Harness/Code")
+    args = parser.parse_args()
+    if os.geteuid() == 0:
+        sys.exit("Run fancy-code as a regular user.")
+    if not os.access(OPENCODE, os.X_OK):
+        sys.exit("The optional OpenCode developer package is missing.")
+    if Path("/etc/opencode").exists():
+        sys.exit("A managed OpenCode configuration may override the local profile.")
+    os.umask(0o077)
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, lambda *_: sys.exit(1))
+    try:
+        if args.workspace:
+            os.chdir(workspace())
+        with tempfile.TemporaryDirectory(prefix="fancy-code-", dir="/tmp") as work:
+            return session(Path(work), args.check)
+    except KeyboardInterrupt:
+        return 130
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        sys.exit(str(error))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

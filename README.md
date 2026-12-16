@@ -6,19 +6,34 @@ or a daily routine. Harness will use local models and desktop applications
 to do the work, check the result and show what it completed. Everyday tasks
 should keep working with the network disconnected.
 
-**Status · 15 December 2026**
+**Status · 16 December 2026**
 
-The [Harness preview](docs/live-test.md#try-the-offline-assistant) runs an
-offline note assistant on the FancyLinux desktop. Open the launcher with
-**Super + Space**, choose **Summarize a note** and try the sample or pick
-a short text file. You can open both the source and the saved summary in Kate.
+The [dev3 workstation ISO](docs/developer-preview.md) includes Git, Git LFS,
+GitHub CLI, Docker, Node 24 and [OpenCode with a local model](docs/workstation.md).
+The signed offline archive passed a 52-package install simulation and
+binary checks. A fresh dev3 installation is still being tested. The dev2
+VM passed [encrypted Btrfs recovery](docs/recovery.md#acceptance-test).
 
-The virtual machine has no network adapter. It boots from a live ISO, so
-changes disappear at shutdown. A permanent installer is still planned.
+On the [persistent VM](docs/installed-vm.md), **Harness** opens to
+[private local chat](docs/agents.md). Talk to Fancy, the OS orchestrator,
+or address a specialist directly. Choose **Agents** to give a specialist
+its own system prompt, tools and team. **Models** checks the hardware and
+available local models. Chat runs locally. The optional [research browser](docs/agents.md#public-research)
+needs a network connection. [Desktop commands](docs/agents.md#desktop-commands)
+use the Linux session's own permissions.
 
-![The Harness note picker with a translucent sidebar and the Home folder in grid view](docs/images/harness-picker.png)
+![Fancy and the Notes agent in the offline chat](docs/images/harness-chat.png)
 
-See the [note list](docs/images/harness-documents.png) and the [offline summary](docs/images/harness-summary.png).
+Press **Super + Space** and choose **Chat with Fancy** to return. For the
+existing [daily summary](docs/images/harness-control.png), choose **Routine**
+in Harness. Chat messages clear on quit. Agent profiles, model preferences,
+routine history and saved Markdown files survive a reboot.
+The [Developer Preview](docs/developer-preview.md) adds an installer,
+signed offline packages and a native Updates window. Keep the
+[disposable live ISO](docs/live-test.md) for quick UI experiments.
+
+See the [run history](docs/images/harness-history.png), [note picker](docs/images/harness-picker.png),
+[note list](docs/images/harness-documents.png) and [offline summary](docs/images/harness-summary.png).
 Earlier VirtualBox captures show the Silver [wallpaper picker](docs/images/silver-glass.png)
 and [file manager](docs/images/silver-files.png) and the Dusk [terminal](docs/images/dusk-terminal.png).
 
@@ -29,22 +44,35 @@ and [file manager](docs/images/silver-files.png) and the Dusk [terminal](docs/im
 | Make the whole operating system part of Harness. | Tasks can span apps, run on a schedule and produce results the user can inspect on the desktop. |
 | Start with [Kubuntu 26.04 LTS](https://kubuntu.org/download/) and [KDE Plasma](https://kde.org/plasma-desktop/). | Keep Ubuntu's package ecosystem and updates while giving us control over the desktop. |
 | Make the assistant local and available across apps. | Asking about a document should work without an account, internet access or a second computer. |
+| Preinstall the [entire ArtCraft suite](docs/artcraft.md) and check for additions every release. | Describe a project to Harness, then open and refine its work in the same creative and coding tools. |
 | Keep everyday tasks easy with or without AI. | Opening an app, browsing files and changing settings should work even while the model is unloaded. |
 | Develop on Windows and test Linux in a virtual machine. | We can try a new desktop or a clean install without disturbing the other PC. |
 | Build an installable ISO from versioned packages and configuration. | The same changes can go into a fresh installation or an update to an existing one. |
 
 ## Next milestone
 
-Run the same note task on a schedule, with a history of saved results and a
-way to pause it. Test recovery if the note changes, the session locks or the
-model is missing. Then test the same experience after a clean installation.
+Finish the fresh dev3 VM installation and verify the workstation tools
+after reboot. Then boot the [Developer Preview](docs/developer-preview.md)
+on the secondary PC.
+Confirm the actual GPU and test [automatic model selection](docs/agents.md#how-automatic-chooses)
+under load. Start with the [4B pack](docs/model-packs.md) before trying 8B.
+Track new creative tools using the [ArtCraft release checklist](docs/artcraft.md).
 
 ## Project notes
 
+- [Workstation tools](docs/workstation.md) and [project setup](docs/project-toolchains.md)
+  cover the development environment. The [Slack and Discord helper](docs/communications.md)
+  downloads and verifies packages for optional installation.
+- [Build on FancyLinux](docs/self-hosting.md), [package updates](docs/packages.md)
+  and [snapshot recovery](docs/recovery.md) cover the release workflow.
+- [Persistent VM](docs/installed-vm.md) covers the disk build, the offline
+  routine and the reboot test.
+- [Chat and agent teams](docs/agents.md) explains how to build a specialist
+  with subagents, control tool access and select a local model.
 - [Harness design](docs/harness.md) describes how the OS will see and use
   applications, select local models and verify a scheduled task.
 - [Feature backlog](TODO.md) tracks preinstalled apps, local models and chat,
-  the Deep Agents CLI evaluation and system-wide dictation.
+  the optional Deep Agents CLI evaluation and system-wide dictation.
 - [Desktop and assistant](docs/desktop.md) covers the original design, what
   to keep, and how Fancy should handle a request that changes files.
 - [Development and releases](docs/development.md) covers the two PCs, the

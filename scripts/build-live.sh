@@ -41,53 +41,7 @@ xorriso -report_about WARNING -osirrox on -indev base.iso \
     -extract /boot/grub/loopback.cfg stock-loopback.cfg
 
 # Casper mounts filesystem.squashfs first and our small, read-only layer above it.
-share=layer/usr/share
-mkdir -p "$share"/{fancylinux/{icons,wallpapers},applications,kglobalaccel,plasma/plasmoids} layer/etc/xdg/autostart
-install -m 0644 "$project/live/"{welcome.py,fancy-welcome.qml,glass.py,Frost.qml} "$share/fancylinux/"
-install -m 0644 "$project/live/"{inference.py,notes.py,summary.py,note_browser.py,NotePane.qml,NotePicker.qml} "$share/fancylinux/"
-if [[ $assistant == --assistant ]]; then
-    payload="$project/.local/assistant"
-    dest="$share/fancylinux/assistant"
-    mkdir -p "$dest/runner"
-    install -m 0644 "$payload"/{model.gguf,LICENSE-Qwen3} "$project/live/Studio handoff.md" "$dest/"
-    install -m 0644 "$payload"/runner/{LICENSE,*.so,*.so.1} "$dest/runner/"
-    install -m 0755 "$payload/runner/llama-completion" "$dest/runner/"
-fi
-install -m 0644 "$project/live/"{dolphin.qss,kwinrulesrc} "$share/fancylinux/"
-install -Dm755 "$project/live/dolphin.sh" layer/usr/local/bin/dolphin
-# Keep the same program and arguments when FileManager1 starts Dolphin.
-install -Dm644 "$project/live/dolphin.conf" layer/usr/lib/systemd/user/plasma-dolphin.service.d/fancylinux.conf
-install -Dm644 "$project/live/org.kde.dolphin.FileManager1.service" "$share/dbus-1/services/org.kde.dolphin.FileManager1.service"
-install -m 0644 "$project/artwork/icons/"*.svg "$share/fancylinux/icons/"
-install -m 0644 "$project/artwork/wallpapers/"*.jpg "$share/fancylinux/wallpapers/"
-install -m 0644 "$project/live/"org.fancylinux.*.desktop "$share/applications/"
-install -m 0644 "$project/live/org.fancylinux.Launcher.desktop" "$share/kglobalaccel/"
-install -m 0644 "$project/live/org.fancylinux.Launcher.desktop" layer/etc/xdg/autostart/
-install -Dm644 "$project/live/layout.js" \
-    "$share/plasma/look-and-feel/org.kubuntu.desktop/contents/layouts/org.kde.plasma.desktop-layout.js"
-cp -R "$project/live/menu" "$share/plasma/plasmoids/org.fancylinux.menu"
-cp -R "$project/live/dock" "$share/plasma/plasmoids/org.fancylinux.dock"
-install -m 0644 "$project/live/Frost.qml" "$share/plasma/plasmoids/org.fancylinux.dock/contents/ui/"
-mkdir -p "$share/kwin/decorations" "$share/konsole" "$share/icons/FancyDusk/places/64"
-cp -R "$project/live/window" "$share/kwin/decorations/org.fancylinux.dusk"
-install -Dm644 "$project/live/FancyDusk.colors" "$share/color-schemes/FancyDusk.colors"
-install -m 0644 "$project/live/konsole/"FancyLinux.{profile,colorscheme,bash} "$share/konsole/"
-install -m 0644 "$project/live/konsole/konsolerc" "$share/fancylinux/"
-install -m 0644 "$project/artwork/places/index.theme" "$share/icons/FancyDusk/"
-install -m 0644 "$project/artwork/places/"*.svg "$share/icons/FancyDusk/places/64/"
-ln -s ../icons/FancyDusk/places/64 "$share/fancylinux/places"
-ln -s folder-download.svg "$share/icons/FancyDusk/places/64/folder-downloads.svg"
-# Keep a little space between the small Places glyphs and their labels.
-small="$share/icons/FancyDusk/places/22"
-mkdir -p "$small"
-for icon in "$project/artwork/places/"*.svg; do
-    sed -e 's|</defs>|</defs><g transform="translate(2 5) scale(0.84)">|' \
-        -e 's|</svg>|</g></svg>|' "$icon" > "$small/$(basename "$icon")"
-done
-ln -s folder-download.svg "$small/folder-downloads.svg"
-# The Kubuntu live session normally shows an install prompt before Plasma.
-# Go directly to the running desktop for this diskless test.
-install -Dm755 "$project/live/start-session.sh" layer/usr/libexec/start-kubuntu-live-env
+bash "$project/scripts/stage-desktop.sh" "$assistant"
 mkdir -p casper boot/grub
 layer=casper/filesystem.fancy.squashfs
 mksquashfs layer "$layer" -noappend -all-root -no-xattrs -quiet -no-progress -processors 6

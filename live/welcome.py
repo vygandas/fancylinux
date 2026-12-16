@@ -57,9 +57,12 @@ class Launcher(QObject):
             ("Check my disk space", "terminal", "disk", "storage usage free capacity"),
         ]
         if has_model:
-            self.items.insert(0, ("Summarize a note", "notes", "summary",
-                                  "summarize this note summary summarise offline harness markdown"))
+            self.items.insert(0, ("Chat with Fancy", "harness", "chat",
+                                  "offline assistant ask harness agents models"))
         self.shortcuts = self.items.copy()
+        if has_model:
+            self.items.append(("Summarize a note", "notes", "summary",
+                               "summarize this note summary summarise offline markdown"))
         self.commands = {}
         self.index_apps()
 
@@ -102,7 +105,9 @@ class Launcher(QObject):
 
     @pyqtSlot(str, result=str)
     def launch(self, key):
-        if key == "downloads":
+        if key == "chat":
+            command = [sys.executable, str(ROOT / "control.py"), "--chat"]
+        elif key == "downloads":
             folder = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation)
             if not folder or not Path(folder).is_dir():
                 return "Downloads folder not found"

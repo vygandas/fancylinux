@@ -16,6 +16,7 @@ Window {
     readonly property color ink: "#f4f7ff"
     readonly property color muted: "#b9c9de"
     readonly property var places: noteTask.places
+    property string selectedPath: noteTask.view.path
     property var folder: ({path: "", parent: "", crumbs: [], entries: []})
     property var history: []
     property int cursor: -1
@@ -50,7 +51,7 @@ Window {
         }
         folder = next
         search.clear()
-        files.currentIndex = items.findIndex(it => it.path === noteTask.view.path)
+        files.currentIndex = items.findIndex(it => it.path === picker.selectedPath)
         files.positionViewAtBeginning()
         if (files.currentIndex >= 0) files.positionViewAtIndex(files.currentIndex, GridView.Contain)
         files.forceActiveFocus()

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PyQt6.QtCore import QObject, QProcess, QStandardPaths, QTimer, pyqtProperty, pyqtSignal, pyqtSlot
 
-from inference import command, completion, prompt_for
+from inference import command, completion, prompt_for, cpu_fits
 from note_browser import browse
 from notes import read_note, save_summary
 
@@ -96,10 +96,13 @@ class Summary(QObject):
         self.preview()
         if self.error:
             return
-        args = command(self.payload)
+        self._launch(command(self.payload))
+
+    def _launch(self, args):
+        self.on_gpu = "--device" in args
         proc = QProcess(self)
         self.process = proc
-        proc.setWorkingDirectory(str(self.payload / "runner"))
+        proc.setWorkingDirectory(str(Path(args[0]).parent))
         proc.finished.connect(self._finished)
         proc.errorOccurred.connect(self._failed)
         self.timer.start(180_000)
@@ -117,6 +120,9 @@ class Summary(QObject):
         self.process = None
         proc.deleteLater()
         if code or status != QProcess.ExitStatus.NormalExit:
+            if self.on_gpu and cpu_fits(self.payload / "model.gguf"):
+                self._launch(command(self.payload, cpu_only=True))
+                return
             self.error = "The local model stopped unexpectedly. Try again."
         else:
             try:
@@ -134,6 +140,10 @@ class Summary(QObject):
 
     def _failed(self, error):
         if self.sender() is self.process and error == QProcess.ProcessError.FailedToStart:
+            if self.on_gpu and cpu_fits(self.payload / "model.gguf"):
+                self.process.deleteLater()
+                self._launch(command(self.payload, cpu_only=True))
+                return
             self.error = "Could not start the local model."
             self.stop()
 

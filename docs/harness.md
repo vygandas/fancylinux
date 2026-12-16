@@ -14,13 +14,25 @@ The desktop, applications, input devices, local models and task history all
 play a role. A person and Harness should be able to open the same documents,
 use the same applications and inspect the same result.
 
-**Current status.** The [first offline task](live-test.md#try-the-offline-assistant)
-runs on demand. A user selects a note, Qwen3 summarizes it inside the guest,
-and the launcher verifies the saved Markdown before offering to open it.
-The app uses local file access and Kate's launch interface. The mouse and
-keyboard used to test the desktop belong to the VirtualBox test setup.
-Independent desktop observation and control, scheduling and switching models
-are future work.
+The [ArtCraft suite](artcraft.md) is part of that workflow. A person should
+be able to describe an app, a design or a video to Harness, then open the
+editable project, make changes and ask an agent to continue from there.
+
+**Current status.** The [main chat](agents.md) can delegate tasks across
+a user-configured team and show the route a reply took. Agents can read an
+attached note, local time and free disk space when allowed. Chat supports
+switching local Qwen3 models. The [daily routine](installed-vm.md#try-a-daily-summary)
+independently checks the saved Markdown and keeps a history with links to
+open the results in Kate. Harness has a dedicated read-only research browser
+and [Plasma desktop tools](agents.md#desktop-commands), including local
+English OCR from the selected screen. A separate VirtualBox
+test driver can exercise the guest without moving the Windows pointer.
+
+The goal is for agents to work across the whole OS within their granted
+permissions. Let them complete routine, reversible steps. Pause before a
+destructive step, show the target and consequence, and wait for the user.
+Until Harness can identify the target reliably, the user supplies exact
+pointer commands. There is no general shell or model-directed click loop.
 
 ## What an assignment looks like
 
@@ -76,9 +88,14 @@ additional permissions.
 
 ## First working demonstration
 
-The launcher's **Summarize a note** action uses a local note and a separate
-output folder. The next step is to run it on a daily schedule with the network
-disconnected.
+Both **Summarize a note** in the launcher and **Daily summary** in Harness
+use a local note and a separate output folder. The Control Center passes
+the configured source to a [local runner](../live/routine.py) that can also
+run without a window. The [persistence test](installed-vm.md#verify-persistence)
+checks that the summary and its history survive a restart.
+
+The next demonstration should open and verify the result in Kate using
+desktop observation.
 
 - Confirm the source is unchanged and the output can be opened from the run history.
 - Move the editor window and repeat the job to test observation and targeting.
@@ -87,7 +104,7 @@ disconnected.
 - Use a second app while the job runs. Check that the pointer, input focus
   and clipboard in the user's session stay intact.
 
-Compare LangChain Deep Agents CLI with a simpler local task runner on these
-tests. The decision should depend on completion rate, offline behavior,
-permission handling, recovery and resource use. The desktop tools should
-remain usable with either approach.
+The [chat worker](../live/agent_runtime.py) embeds LangChain's Deep Agents
+delegation middleware. Compare it with the simpler daily runner for offline
+completion, recovery, resource use and permission handling before letting
+chat create schedules. Keep any future terminal client optional.
