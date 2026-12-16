@@ -112,16 +112,16 @@ tools, local models and how a task moves from assignment to a verified result.
 
 ### OBS Studio and filters
 
-- [ ] Preinstall **OBS Studio** and test screen, window, webcam and microphone
-  capture on Plasma Wayland.
-- [ ] Include a **Shadow** filter for the camera overlay and floating windows.
-- [ ] Include **Advanced Masks** for rounded camera corners and custom cutouts.
-- [ ] Include **Source Record** and a sample scene with separate desktop and
-  webcam sources. Record the clean desktop and camera to independent files
-  during the same take so they can be edited separately.
-- [ ] Verify all three plugins load with the packaged Linux build of OBS.
-  Record a five-minute test, play both files back and check audio sync at
-  the start and end. Confirm the camera overlay stays off the desktop track.
+- [x] Preinstall [OBS Studio](docs/obs.md) on both dev5 editions.
+- [x] Include **Stroke Glow Shadow** for the camera overlay and floating windows.
+- [x] Include **Advanced Masks** for rounded camera corners and custom cutouts.
+- [x] Include **Source Record** and a [sample scene](live/obs-studio.json)
+  with separate desktop and webcam sources.
+- [x] Verify all three plugins load and check [independent recordings](tests/smoke-obs.sh)
+  with synthetic sources. The five-minute test kept the overlay off the desktop file.
+- [ ] On a fresh Plasma Wayland install, test screen, window, webcam and
+  microphone capture. Play both real recordings back and check audio sync
+  at the beginning and end of a five-minute take.
 
 ### Developer tools
 

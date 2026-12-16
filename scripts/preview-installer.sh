@@ -11,7 +11,7 @@ case "${1-}" in
         [[ $# == 2 && $2 =~ ^[A-Za-z0-9]{8}$ ]] || fail 'Use --boot with the eight-character preview ID.'
         session=$2 ;;
     *)
-        version=${1-0.1.0~dev4}
+        version=${1-0.1.0~dev5}
         [[ $# -le 1 && $version =~ ^[0-9][a-zA-Z0-9.~+-]*$ ]] || fail 'Usage: preview-installer.sh [VERSION] | --boot SESSION'
         dpkg --validate-version "$version"
         image="FancyLinux-$version.iso" ;;

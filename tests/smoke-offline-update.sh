@@ -14,7 +14,7 @@ trap cleanup EXIT
 cd "$work"
 mkdir -m 0700 "$GNUPGHOME"
 mkdir -p db debs pkg/DEBIAN
-for pkg in desktop harness sdk model devtools; do
+for pkg in desktop harness sdk model obs devtools; do
     cat > pkg/DEBIAN/control <<EOF
 Package: fancylinux-$pkg
 Version: 2.0
@@ -24,13 +24,13 @@ Description: Disposable update fixture
 EOF
     dpkg-deb --build pkg debs >/dev/null
     case "$pkg" in
-        desktop|devtools) status=install; ver=1.0 ;;
+        desktop|obs|devtools) status=install; ver=1.0 ;;
         harness) status=hold; ver=1.0 ;;
         sdk) continue ;;
         model) status=install; ver=3.0 ;;
     esac
     statusfile=db/status
-    if [[ $pkg == devtools ]]; then statusfile=workstation-status; fi
+    if [[ $pkg == devtools || $pkg == obs ]]; then statusfile=workstation-status; fi
     sed -e "/^Package:/aStatus: $status ok installed" -e "s/^Version: .*/Version: $ver/" pkg/DEBIAN/control >> "$statusfile"
     echo >> "$statusfile"
 done
@@ -55,13 +55,14 @@ grep -q '^Inst fancylinux-desktop ' plan
 [[ $(grep -c '^Inst ' plan) == 1 ]]
 grep -q 'Simulation only' plan
 cmp original db/status
-# The optional workstation package upgrades only where it was already installed.
+# Older installations without OBS keep their existing set of applications.
 mkdir workstation
 cat original workstation-status > workstation/status
 DPKG_ADMINDIR="$work/workstation" "${update[@]}" "$repo" "$signer" | tee workstation-plan
 grep -q '^Inst fancylinux-desktop ' workstation-plan
 grep -q '^Inst fancylinux-devtools ' workstation-plan
-[[ $(grep -c '^Inst ' workstation-plan) == 2 ]]
+grep -q '^Inst fancylinux-obs ' workstation-plan
+[[ $(grep -c '^Inst ' workstation-plan) == 3 ]]
 cat original workstation-status | cmp - workstation/status
 series="$repo/dists/resolute"
 resign() {

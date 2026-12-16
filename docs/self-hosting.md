@@ -27,7 +27,8 @@ make prepare
 
 Only the prerequisite installation needs administrative privileges.
 `make prepare` downloads and verifies the Qwen3 0.6B model, CPU and Vulkan
-builds of llama.cpp and the pinned Deep Agents wheels. It uses `.local/`
+builds of llama.cpp, pinned Deep Agents wheels and [Source Record](obs.md).
+It uses `.local/`
 and `${XDG_CACHE_HOME:-$HOME/.cache}/fancylinux-live`. Keep both for offline
 builds. It does not install Python dependencies into the system interpreter.
 Run it again when the pinned inputs change.
@@ -38,7 +39,7 @@ Edit `live/`, `artwork/` or the staging scripts, then run these commands
 from the project root.
 
 ```bash
-export VERSION=0.1.0~dev4
+export VERSION=0.1.0~dev5
 make test
 make smoke
 make packages
@@ -46,10 +47,10 @@ make repo
 ```
 
 The [offscreen tests](development.md#testing-the-offline-assistant) use the
-installed desktop's Qt bindings. `make packages` builds four amd64 packages
+installed desktop's Qt bindings. `make packages` builds five amd64 packages
 in `.local/packages/`. Inspect the result with
 `dpkg-deb --contents ".local/packages/fancylinux-desktop_${VERSION}_amd64.deb"`.
-The desktop and Harness use `VERSION`. The SDK and model have independent
+The desktop, Harness and OBS integration use `VERSION`. The SDK and model have independent
 versions in [build-packages.sh](../scripts/build-packages.sh).
 
 `make repo` also builds the packages, so you can skip the separate
@@ -60,7 +61,7 @@ source. A public update service needs a separately protected signing key,
 verified client trust and a release process. The test key cannot sign the
 next release. Keep Ubuntu's regular update sources enabled.
 
-Use a new increasing version such as `0.1.0~dev5` for the next change.
+Use a new increasing version such as `0.1.0~dev6` for the next change.
 Package builds reject changed content under an existing filename, and archive
 and ISO builds require fresh destinations. Keep the Git commit, version and
 SHA-256 digest together in your test notes.
@@ -81,19 +82,19 @@ printf '%s  %s\n' 831e4d4bb85098339ba43d3502cd6619b27e76daf37246a084cd68a6413090
 
 To build the [workstation](workstation.md) used for the secondary PC,
 run `make prepare-workstation` while online after downloading the base ISO.
-This caches the [Ubuntu developer packages](dev-pack.md) and pinned tools.
+This caches the [OBS packages](obs.md), [Ubuntu developer packages](dev-pack.md) and pinned tools.
 It checks an existing pack before reuse. Then disconnect the network to
 build and check the image. Pick a fresh version for each new ISO.
 
 ```bash
-export VERSION=0.1.0~dev4
+export VERSION=0.1.0~dev5
 make workstation
 (cd .local/iso && sha256sum --check "FancyLinux-$VERSION.iso.sha256")
 make smoke-workstation
 ```
 
-For the core desktop only, skip the workstation preparation and use
-`make installer` followed by the checksum command. Both editions use the
+For the core desktop, run `make prepare` and `make prepare-obs` while online.
+Then use `make installer` followed by the checksum command. Both editions use the
 same ISO filename pattern. For [local workstation updates](offline-updates.md)
 use `make workstation-repo` with a higher version.
 
@@ -114,7 +115,7 @@ account lacks access to `/dev/kvm`.
 
 ```bash
 sudo apt install qemu-system-x86 qemu-system-gui ovmf
-make preview VERSION=0.1.0~dev4
+make preview VERSION=0.1.0~dev5
 ```
 
 1. Copy the `make boot SESSION=…` command printed in the terminal.

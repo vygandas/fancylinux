@@ -10,11 +10,16 @@ and test in a VM before installing on physical hardware.
 
 The hybrid ISO starts a live desktop with an **Install** action. It keeps
 Kubuntu's Calamares installer, account creation and disk selection.
-The installer uses a signed archive on the ISO for the four core FancyLinux
-packages and, in the workstation edition, a fifth package for development
-tools and its Ubuntu dependencies. The live user and
+The installer uses a signed archive on the ISO for five core FancyLinux
+packages and their Ubuntu dependencies. The workstation edition adds a
+sixth package for development tools. The live user and
 live session launcher stay on the media. The installed account belongs to
 the sudo group. Automatic login is off by default.
+
+**Workstation dev5** is `FancyLinux-0.1.0~dev5.iso` (6,713,180,160 bytes).
+The local 16 December build has SHA-256
+`7283337d58e1c78c70a15aae9f1732a5c6d92d478d8b8fc1e78c23dccf4fd608`.
+Both editions install [OBS Studio and three filters](obs.md) offline.
 
 **Workstation dev4** is `FancyLinux-0.1.0~dev4.iso` (6,704,922,624 bytes).
 The local 16 December build has SHA-256
@@ -73,8 +78,9 @@ are future additions.
 | NVIDIA acceleration | On the RTX 2070 SUPER, `fancy-gpu-test` verified 29/29 Qwen3 0.6B layers on the GPU with Mesa NVK 26.2.4. The installed Harness chat worker and OpenCode both answered on Vulkan0. The forced CPU path also answered. |
 | Qwen3 0.6B speed | One [512-token comparison](../tests/benchmark-gpu.py) measured 162.89 tokens/s on Vulkan and 35.80 on CPU. Including startup, the runs took 5.02 and 15.66 seconds respectively. Plasma's GPU sensor stayed at zero even during verified GPU execution. |
 | Workstation dev4 ISO | The signed 52-package offline plan and binary checks passed. All five FancyLinux packages matched the update archive. The GPU check also passed using the base image's Mesa 26.0.8 NVK library with the running PC's kernel. |
+| Workstation dev5 ISO | The signed 64-package offline plan passed. All six FancyLinux packages matched the update archive. OBS loaded all three filters and produced separate desktop and camera files with synthetic inputs. |
 
-A fresh offline dev4 installation, Secure Boot and sustained GPU performance
+A fresh offline dev5 installation, Secure Boot and sustained GPU performance
 under a creative workload still need separate testing.
 
 ## Test in VirtualBox first
@@ -83,7 +89,7 @@ From the repository root on Windows, with the ISO and the matching
 `.iso.sha256` file under `.local/iso/`, run the following in PowerShell.
 
 ```powershell
-$guest = .\scripts\start-installer.ps1 -Name FancyLinux-Installer-check -Iso 'FancyLinux-0.1.0~dev4.iso'
+$guest = .\scripts\start-installer.ps1 -Name FancyLinux-Installer-check -Iso 'FancyLinux-0.1.0~dev5.iso'
 $guest
 ```
 

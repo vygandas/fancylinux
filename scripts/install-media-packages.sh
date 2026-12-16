@@ -25,16 +25,21 @@ apt=(apt-get -o "Dir::Etc::sourcelist=$work/installer.sources" -o Dir::Etc::sour
     -o "Dir::State::lists=$work/lists" -o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache=
     -o Acquire::Languages=none -o APT::Update::Error-Mode=any)
 "${apt[@]}" update
-packages=(fancylinux-harness)
+packages=(fancylinux-harness fancylinux-obs)
 if [[ -f $root/workstation ]]; then packages+=(fancylinux-devtools); fi
 "${apt[@]}" -y --no-install-recommends --no-remove install "${packages[@]}"
-for pkg in desktop harness sdk model; do
+for pkg in desktop harness sdk model obs; do
     [[ $(dpkg-query -W -f='${Status}' "fancylinux-$pkg") == "install ok installed" ]]
 done
 test -s /etc/skel/.config/kdeglobals
 test -x /usr/bin/fancy-snapshot
 test -x /usr/bin/fancy-check
 test -x /usr/bin/fancy-gpu-test
+test -x /usr/bin/obs
+for module in advanced-masks stroke-glow-shadow source-record linux-pipewire linux-v4l2; do
+    test -s "/usr/lib/x86_64-linux-gnu/obs-plugins/$module.so"
+done
+test -s /usr/share/fancylinux/obs-studio.json
 test -s /usr/share/fancylinux/assistant/model.gguf
 if [[ -f $root/workstation ]]; then
     test -x /usr/bin/docker

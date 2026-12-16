@@ -22,7 +22,7 @@ if (( apply )); then
         die 'Use an interactive terminal on an installed FancyLinux machine.'
 fi
 installed=()
-for pkg in fancylinux-{desktop,harness,sdk,model,devtools}; do
+for pkg in fancylinux-{desktop,harness,sdk,model,obs,devtools}; do
     status=$(dpkg-query --admindir="$admin" -W -f='${Status}' "$pkg:amd64" 2>/dev/null || true)
     if [[ "$status" == 'install ok installed' ]]; then installed+=("$pkg"); fi
 done

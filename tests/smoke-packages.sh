@@ -7,6 +7,7 @@ project=$(cd "$(dirname "$0")/.." && pwd)
 base=${1:-${XDG_CACHE_HOME:-$HOME/.cache}/fancylinux-live/filesystem.squashfs}
 # Only execute the verifier from the pinned Kubuntu 26.04.1 filesystem.
 echo "a03245935d78ef2fe755d504e6a4000d14100193dd4724150d8bdf340d0d05f7  $base" | sha256sum --check
+base=$(realpath -- "$base")
 work=$(mktemp -d)
 export GNUPGHOME="$work/gnupg"
 cleanup() {
@@ -83,7 +84,7 @@ install_version() {
 v1=0.1.0~dev1
 v2=0.1.0~dev2
 bash "$project/scripts/build-packages.sh" debs "$v1"
-FANCY_INSTALL_MEDIA=1 bash "$project/scripts/build-repo.sh" debs media
+FANCY_BASE="$base" FANCY_INSTALL_MEDIA=1 bash "$project/scripts/build-repo.sh" debs media
 if grep -q '^Valid-Until:' media/dists/resolute/Release; then exit 1; fi
 cp media/fancylinux-archive-keyring.gpg media-key.gpg
 gpg --batch --with-colons --show-keys media-key.gpg | awk -F: '$1=="pub" && $7=="" { ok=1 } END { exit !ok }'
@@ -91,6 +92,13 @@ lib="$target/usr/lib/x86_64-linux-gnu"
 "$lib/ld-linux-x86-64.so.2" --library-path "$lib" "$target/usr/bin/gpgv" \
     --keyring "$work/media-key.gpg" media/dists/resolute/InRelease
 use_repo media media-key.gpg
+# Check the complete desktop install against the untouched base before the
+# separate Harness upgrade test. Never execute Ubuntu maintainer scripts here.
+apt-get update
+apt-get -s --no-install-recommends --no-remove install fancylinux-harness fancylinux-obs > obs-plan
+for pkg in fancylinux-obs obs-studio obs-plugins obs-stroke-glow-shadow obs-advanced-masks; do
+    grep -E "^Inst $pkg(:amd64)? " obs-plan
+done
 install_version "$v1" 4 fancylinux-{desktop,harness,sdk,model}
 profile="$target/home/test/.config/fancylinux"
 mkdir -p "$profile"

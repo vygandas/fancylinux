@@ -34,7 +34,7 @@ pool=pool/main
 series=dists/resolute
 index="$series/main/binary-amd64"
 mkdir -p "$pool" "$index"
-components=(desktop harness sdk model)
+components=(desktop harness sdk model obs)
 if [[ $workstation == 1 ]]; then components+=(devtools); fi
 for component in "${components[@]}"; do
     for package in "$input"/fancylinux-"$component"_*_amd64.deb; do
@@ -48,18 +48,23 @@ for component in "${components[@]}"; do
         cp "$package" "$pool/"
     done
 done
-if [[ $workstation == 1 && $media == 1 ]]; then
+include_pack() {
     # Verify the exact offline dependency set against signed Ubuntu indexes.
     # Include it only in install media. Ubuntu owns ongoing base updates.
-    bash "$project/scripts/prepare-dev-pack.sh" --check "${FANCY_BASE:?missing installer base}"
-    pack="$project/.local/dev-pack"
+    local pack="$project/.local/$1" hash file dest
+    shift
+    bash "$project/scripts/prepare-dev-pack.sh" "$@" --check "${FANCY_BASE:?missing installer base}"
     mkdir -p pool/ubuntu
     while read -r hash file; do
         [[ $file =~ ^debs/[A-Za-z0-9._+~-]+\.deb$ && $hash =~ ^[0-9a-f]{64}$ ]]
         dest="pool/ubuntu/${file##*/}"
-        cp -- "$pack/$file" "$dest"
+        if [[ ! -e $dest ]]; then cp -- "$pack/$file" "$dest"; fi
         echo "$hash  $dest" | sha256sum --check --quiet
     done < "$pack/SHA256SUMS"
+}
+if [[ $media == 1 ]]; then
+    include_pack obs-pack --obs
+    if [[ $workstation == 1 ]]; then include_pack dev-pack; fi
 fi
 dpkg-scanpackages --multiversion --hash sha256 pool > "$index/Packages"
 gzip -n -9 -c "$index/Packages" > "$index/Packages.gz"

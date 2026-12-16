@@ -8,6 +8,11 @@ should keep working with the network disconnected.
 
 **Status · 16 December 2026**
 
+Both dev5 installers now preinstall [OBS Studio](docs/obs.md) with
+Stroke Glow Shadow, Advanced Masks and Source Record. The optional
+scene collection records separate desktop and webcam files alongside
+the composite.
+
 The [dev4 workstation](docs/developer-preview.md) now runs on a dedicated
 Ryzen 7 2700X PC with a GeForce RTX 2070 SUPER. The Harness test ran
 all 29 layers of the bundled Qwen3 0.6B model on that card using Mesa NVK.

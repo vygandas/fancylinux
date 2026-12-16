@@ -3,7 +3,7 @@
 set -euo pipefail
 export LC_ALL=C
 project=$(cd "$(dirname "$0")/.." && pwd)
-iso=${1:-$project/.local/iso/FancyLinux-0.1.0~dev3.iso}
+iso=${1:-$project/.local/iso/FancyLinux-0.1.0~dev5.iso}
 [[ $# -le 1 && -f "$iso" && $(id -u) != 0 ]] || {
     echo 'Usage as a regular user: bash tests/smoke-workstation.sh [LOCAL_ISO]' >&2
     exit 1
@@ -47,11 +47,18 @@ Architectures: amd64
 Signed-By: $work/media/fancylinux-archive-keyring.gpg
 EOF
 apt-get update
-apt-get --simulate --no-install-recommends --no-remove install fancylinux-harness fancylinux-devtools > plan
+requested=(fancylinux-harness fancylinux-devtools)
+obs=()
+# Retain the ability to verify the original dev3 and dev4 USB images.
+if dpkg --compare-versions "$(cat media/workstation)" ge 0.1.0~dev5; then
+    requested+=(fancylinux-obs)
+    obs=(fancylinux-obs obs-studio obs-plugins obs-stroke-glow-shadow obs-advanced-masks)
+fi
+apt-get --simulate --no-install-recommends --no-remove install "${requested[@]}" > plan
 mapfile -t packages < <(awk '/^Inst / {print $2}' plan)
 for package in fancylinux-{desktop,harness,sdk,model,devtools} libvulkan1 mesa-vulkan-drivers \
                linux-firmware-nvidia-graphics git git-lfs gh python3 build-essential \
-               docker.io docker-compose-v2 docker-buildx; do
+               docker.io docker-compose-v2 docker-buildx "${obs[@]}"; do
     if ! grep -E "^Inst $package(:amd64)? " plan; then
         [[ $(dpkg-query --admindir="$work/base/var/lib/dpkg" -W -f='${Status}' "$package") == "install ok installed" ]] ||
             { echo "Missing from the install plan: $package" >&2; exit 1; }
@@ -60,6 +67,16 @@ done
 # Read from the signed file: source via APT to validate payload hashes as well.
 (cd debs && apt-get -qq download "${packages[@]}")
 for deb in debs/fancylinux-*.deb; do dpkg-deb -x "$deb" root; done
+if (( ${#obs[@]} )); then
+    for deb in debs/obs-*.deb; do dpkg-deb -x "$deb" root; done
+    test -x root/usr/bin/obs
+    test -s root/usr/share/applications/com.obsproject.Studio.desktop
+    test -s root/usr/share/fancylinux/obs-studio.json
+    for module in advanced-masks stroke-glow-shadow source-record linux-pipewire linux-v4l2; do
+        test -s "root/usr/lib/x86_64-linux-gnu/obs-plugins/$module.so"
+        test -s "root/usr/share/obs/obs-plugins/$module/locale/en-US.ini"
+    done
+fi
 test -x root/usr/bin/fancy-code
 test -x root/usr/bin/fancy-get-communications
 test -x root/usr/bin/fancy-gpu-test

@@ -4,7 +4,7 @@ set -euo pipefail
 umask 022
 export LC_ALL=C
 project=$(cd "$(dirname "$0")/.." && pwd)
-version=${1-0.1.0~dev4}
+version=${1-0.1.0~dev5}
 workstation=${FANCY_WORKSTATION:-0}
 [[ $workstation == 0 || $workstation == 1 ]] || exit 1
 [[ $# -le 1 && "$version" =~ ^[0-9][a-zA-Z0-9.~+-]*$ && $(id -u) != 0 ]] || {

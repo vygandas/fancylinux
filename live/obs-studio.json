@@ -1,0 +1,71 @@
+{
+    "name": "FancyLinux Studio",
+    "current_scene": "Desktop and camera",
+    "current_program_scene": "Desktop and camera",
+    "scene_order": [{"name": "Desktop and camera"}],
+    "sources": [
+        {
+            "name": "Desktop",
+            "id": "pipewire-screen-capture-source",
+            "settings": {},
+            "filters": [
+                {
+                    "name": "Record clean desktop",
+                    "id": "source_record_filter",
+                    "settings": {
+                        "record_mode": 3,
+                        "filename_formatting": "Desktop-%CCYY-%MM-%DD_%hh-%mm-%ss",
+                        "rec_format": "mkv",
+                        "encoder": "x264"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Camera",
+            "id": "v4l2_input",
+            "settings": {},
+            "filters": [
+                {
+                    "name": "Record camera",
+                    "id": "source_record_filter",
+                    "settings": {
+                        "record_mode": 3,
+                        "filename_formatting": "Camera-%CCYY-%MM-%DD_%hh-%mm-%ss",
+                        "rec_format": "mkv",
+                        "encoder": "x264"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Desktop and camera",
+            "id": "scene",
+            "settings": {
+                "id_counter": 2,
+                "items": [
+                    {
+                        "name": "Desktop",
+                        "id": 1,
+                        "visible": true,
+                        "align": 5,
+                        "pos": {"x": 0.0, "y": 0.0},
+                        "scale": {"x": 1.0, "y": 1.0},
+                        "bounds_type": 2,
+                        "bounds": {"x": 1920.0, "y": 1080.0}
+                    },
+                    {
+                        "name": "Camera",
+                        "id": 2,
+                        "visible": true,
+                        "align": 5,
+                        "pos": {"x": 1504.0, "y": 832.0},
+                        "scale": {"x": 1.0, "y": 1.0},
+                        "bounds_type": 2,
+                        "bounds": {"x": 384.0, "y": 216.0}
+                    }
+                ]
+            }
+        }
+    ]
+}

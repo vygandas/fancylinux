@@ -1,7 +1,8 @@
 # Update FancyLinux from a local archive
 
 Use this developer preview on an installed amd64 FancyLinux system. It can
-upgrade the desktop, Harness, SDK, model and developer packages already present. Kubuntu
+upgrade the desktop, Harness, SDK, model, [OBS integration](obs.md) and
+developer packages already present. Kubuntu
 updates, drivers and other applications stay with Discover. A dependency that
 needs a new package can leave an upgrade held back.
 
@@ -13,11 +14,11 @@ a regular user with the workstation inputs cached. For the core edition,
 use `make repo` with the same version argument.
 
 ```bash
-make workstation-repo VERSION=0.1.0~dev4
+make workstation-repo VERSION=0.1.0~dev5
 ```
 
 Record the **40-character signing fingerprint printed on the trusted build
-machine**. Copy the entire `.local/repo-0.1.0~dev4` directory to the other PC
+machine**. Copy the entire `.local/repo-0.1.0~dev5` directory to the other PC
 using removable storage. Verify the fingerprint separately, for example by
 reading it from the build machine's screen. Anyone who replaces the archive
 can also replace its bundled fingerprint file and keyring.
@@ -33,7 +34,7 @@ Put the copied archive in your home directory and use the update command
 included in the installed desktop package.
 
 ```bash
-repo="$HOME/repo-0.1.0~dev4"
+repo="$HOME/repo-0.1.0~dev5"
 read -r -p 'Trusted signing fingerprint from the build machine: ' signer
 fancy-update-offline "$repo" "$signer"
 ```

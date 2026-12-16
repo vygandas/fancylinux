@@ -6,13 +6,15 @@ umask 022
 fail() { echo "$*" >&2; exit 1; }
 project=$(cd "$(dirname "$0")/.." && pwd -P)
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/fancylinux-live"
-out="$project/.local/dev-pack"
+pack_name=dev-pack
+if [[ ${1-} == --obs ]]; then pack_name=obs-pack; shift; fi
+out="$project/.local/$pack_name"
 mode=prepare
 if [[ ${1-} == --check ]]; then mode=check; shift; fi
-[[ $# -le 1 && ${1-} != -* ]] || fail "Usage: $0 [--check] [BASE_SQUASHFS]"
+[[ $# -le 1 && ${1-} != -* ]] || fail "Usage: $0 [--obs] [--check] [BASE_SQUASHFS]"
 [[ $EUID != 0 && $(uname -sm) == 'Linux x86_64' ]] || fail 'Use an unprivileged Linux amd64 account.'
 if [[ $mode == check ]]; then
-    [[ -d "$out/debs" && ! -L "$out" && ! -L "$out/debs" ]] || fail 'Run bash scripts/prepare-dev-pack.sh first.'
+    [[ -d "$out/debs" && ! -L "$out" && ! -L "$out/debs" ]] || fail "Prepare $pack_name first. See docs/self-hosting.md."
 else
     [[ ! -e $out && ! -L $out ]] || fail 'Pack exists. Use --check or move it aside before preparing a new one.'
 fi
@@ -97,10 +99,15 @@ for suite in resolute resolute-updates resolute-security; do
     done
 done
 apt-get -qq update
-requested=(git git-lfs gh python3 build-essential docker.io docker-compose-v2)
-# docker.io provides the virtual docker-cli package itself on this base.
-if apt-cache show docker-buildx 2>/dev/null | grep -Fx 'Package: docker-buildx' >/dev/null; then
-    requested+=(docker-buildx)
+if [[ $pack_name == obs-pack ]]; then
+    # obs-plugins is only a recommendation and the installer skips recommends.
+    requested=(obs-studio obs-plugins obs-stroke-glow-shadow obs-advanced-masks)
+else
+    requested=(git git-lfs gh python3 build-essential docker.io docker-compose-v2)
+    # docker.io provides the virtual docker-cli package itself on this base.
+    if apt-cache show docker-buildx 2>/dev/null | grep -Fx 'Package: docker-buildx' >/dev/null; then
+        requested+=(docker-buildx)
+    fi
 fi
 printf '%s\n' "${requested[@]}" > pack/packages.txt
 apt-get -s --no-install-recommends --no-remove install "${requested[@]}" > plan
@@ -156,7 +163,7 @@ done < downloads
 if [[ $mode == check ]]; then cmp <(sort pack/SHA256SUMS) <(sort "$out/SHA256SUMS"); fi
 (cd "$debs/.." && sha256sum --check --quiet "$work/pack/SHA256SUMS")
 [[ $(find "$debs" -mindepth 1 -maxdepth 1 -printf . | wc -c) == "$(wc -l < downloads)" ]] ||
-    fail 'Unexpected file in developer pack.'
+    fail "Unexpected file in $pack_name."
 
 # Empty lists, no sources, no host cache and no execution of maintainer scripts.
 apt-get -s -o "Dir::Etc::sourcelist=$work/etc/main" -o "Dir::Etc::sourceparts=$work/etc/sources.list.d" \

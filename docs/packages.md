@@ -2,8 +2,8 @@
 
 The installed preview uses Kubuntu 26.04 LTS (amd64) as its base. Ubuntu
 continues to supply the kernel, drivers, desktop libraries and security updates.
-Four locally built packages carry the core additions. The [workstation](workstation.md)
-adds a fifth package.
+Five locally built packages carry the core additions. The [workstation](workstation.md)
+adds a sixth package.
 
 | Package | Contents | Version policy |
 | --- | --- | --- |
@@ -11,9 +11,11 @@ adds a fifth package.
 | `fancylinux-harness` | Chat, agents, desktop tools, routines and CPU/Vulkan runners | Preview version |
 | `fancylinux-sdk` | Pinned Deep Agents Python dependencies for CPython 3.14 | Separate version for the locked wheel set |
 | `fancylinux-model` | Qwen3 0.6B Q8_0 and license | Separate version for model weights |
+| `fancylinux-obs` | [Source Record and example scene](obs.md), with dependencies on Ubuntu's OBS Studio, obs-plugins, Stroke Glow Shadow and Advanced Masks | Preview version |
 | `fancylinux-devtools` | Local OpenCode launcher, model servers, Node and package managers, with dependencies on Git and Docker | Workstation preview version |
 
-Installing `fancylinux-harness` pulls in the other three. A routine desktop
+The installer selects `fancylinux-obs` alongside `fancylinux-harness`,
+which pulls in desktop, SDK and model. A routine desktop
 and Harness update leaves the large model and SDK in place. The installed
 packages use a private Dolphin wrapper and a distinct Plasma theme. The
 Kubuntu live session replacements stay on live media. Settings under each
@@ -29,23 +31,24 @@ output. Install the build tools once if needed.
 sudo apt install apt-utils dpkg-dev gnupg gpgv curl unzip squashfs-tools
 ```
 
-Run these commands from the repository root. The first three fetch and
+Run these commands from the repository root. The first four fetch and
 verify the pinned payloads. After preparation, the build and tests run offline.
 
 ```bash
 bash scripts/prepare-assistant.sh
 bash scripts/prepare-deepagents.sh
 bash scripts/stage-gpu.sh --prepare
+bash scripts/stage-obs.sh --prepare
 
 build=$(mktemp -d)
-bash scripts/build-packages.sh "$build/debs" 0.1.0~dev4
+bash scripts/build-packages.sh "$build/debs" 0.1.0~dev5
 bash scripts/build-repo.sh "$build/debs" "$build/repository"
 ```
 
 Choose a new archive output directory for each build. Keep the existing
 `debs` directory to include older versions in the next archive. The builder
 refuses to overwrite a package if its bytes changed at the same version. For
-example, after editing Harness, build `0.1.0~dev5`. When changing the SDK or
+example, after editing Harness, build `0.1.0~dev6`. When changing the SDK or
 model, bump its package version and matching Harness dependency in
 [scripts/build-packages.sh](../scripts/build-packages.sh) as well.
 
@@ -62,14 +65,17 @@ ISO. The test accepts an explicit path or uses the installer build cache
 under `~/.cache/fancylinux-live/filesystem.squashfs`.
 
 ```bash
+# Once online, or add --check after --obs for an existing pack.
+bash scripts/prepare-dev-pack.sh --obs /path/to/filesystem.squashfs
 bash tests/smoke-packages.sh /path/to/filesystem.squashfs
 ```
 
-The test checks the base image digest and extracts its package database,
-file ownership lists and signature verifier into a temporary directory. It
-runs APT with private configuration and file sources, verifies the media
-signature with Kubuntu's `gpgv`, downloads the selected packages and installs
-them into a disposable root using `dpkg --force-not-root`. A second release
+The test checks the base image digest and extracts the package database,
+file ownership lists and signature verifier into a temporary directory.
+It verifies the media signature with Kubuntu's `gpgv` and simulates
+the full desktop install including OBS with private APT configuration
+and file sources. It then installs the four Harness and desktop packages
+into a disposable root using `dpkg --force-not-root`. A second release
 upgrades only desktop and Harness. The test checks installed file digests,
 a user settings fixture, rejection of the wrong signer, a modified package
 and a modified `InRelease`. This checks package transactions. Boot, graphics

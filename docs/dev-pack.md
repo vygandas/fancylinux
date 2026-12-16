@@ -40,14 +40,15 @@ separate archive first, then prepare again and use a new installer version.
 
 ## Check and build offline
 
-After the standard assistant inputs are cached with `make prepare`, the
+After caching the assistant and [OBS inputs](obs.md) with `make prepare`
+and `make prepare-obs`, the
 following commands work without network access. Pick an unused version.
 
 ```bash
 bash scripts/prepare-dev-pack.sh --check
 bash scripts/build-devtools.sh --check
-make workstation VERSION=0.1.0~dev4
-make smoke-workstation VERSION=0.1.0~dev4
+make workstation VERSION=0.1.0~dev5
+make smoke-workstation VERSION=0.1.0~dev5
 ```
 
 The [media archive builder](../scripts/build-repo.sh) runs the Ubuntu

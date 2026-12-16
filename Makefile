@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
 
-VERSION ?= 0.1.0~dev4
+VERSION ?= 0.1.0~dev5
 SESSION ?=
 # Pass the literal values to the scripts, which validate them before use.
 override VERSION := $(value VERSION)
@@ -9,11 +9,12 @@ override SESSION := $(value SESSION)
 export VERSION SESSION
 
 .PHONY: help prepare test smoke benchmark-gpu packages repo installer preview boot
-.PHONY: prepare-workstation workstation workstation-repo smoke-workstation
+.PHONY: prepare-obs prepare-workstation workstation workstation-repo smoke-workstation
 help:
 	@printf '%s\n' \
 	  'FancyLinux · run from a Linux amd64 checkout as a regular user' \
-	  '  make prepare    download and verify assistant dependencies' \
+	  '  make prepare    cache assistant dependencies and Source Record' \
+	  '  make prepare-obs    cache Ubuntu OBS packages for both installers' \
 	  '  make test       run shell syntax checks and unit tests' \
 	  '  make smoke      exercise the Qt interfaces offscreen after prepare' \
 	  '  make benchmark-gpu  compare installed Qwen3 on NVIDIA Vulkan and CPU' \
@@ -33,8 +34,12 @@ prepare:
 	bash scripts/prepare-assistant.sh
 	bash scripts/prepare-deepagents.sh
 	bash scripts/stage-gpu.sh --prepare
+	bash scripts/stage-obs.sh --prepare
 
-prepare-workstation: prepare
+prepare-obs:
+	if [[ -d .local/obs-pack ]]; then bash scripts/prepare-dev-pack.sh --obs --check; else bash scripts/prepare-dev-pack.sh --obs; fi
+
+prepare-workstation: prepare prepare-obs
 	bash scripts/build-devtools.sh --prepare
 	if [[ -d .local/dev-pack ]]; then bash scripts/prepare-dev-pack.sh --check; else bash scripts/prepare-dev-pack.sh; fi
 

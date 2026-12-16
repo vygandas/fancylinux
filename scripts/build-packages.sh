@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Build four locally installable packages. No root, chroot or network access.
+# Build locally installable packages. No root, chroot or network access.
 set -euo pipefail
 umask 022
 export LC_ALL=C TZ=UTC
 # A fixed epoch also keeps the unchanged model/SDK packages byte-identical.
 export SOURCE_DATE_EPOCH=1767225600
 project=$(cd "$(dirname "$0")/.." && pwd)
-version=${2-0.1.0~dev4}
+version=${2-0.1.0~dev5}
 if [[ $# -lt 1 || $# -gt 2 || -z "$1" || ! "$version" =~ ^[0-9][a-zA-Z0-9.~+-]*$ ]]; then
     echo "Usage: $0 OUTPUT_DIRECTORY [VERSION]" >&2
     exit 1
@@ -60,6 +60,8 @@ fi
 if [[ -f "$project/scripts/stage-gpu.sh" ]]; then
     bash "$project/scripts/stage-gpu.sh" "$work/harness"
 fi
+mkdir obs
+bash "$project/scripts/stage-obs.sh" "$work/obs"
 
 build() {
     local package=$1 release=$2 dependencies=$3 description=$4 size
@@ -93,6 +95,8 @@ EOF
 build model 0.6-1 'libc6' 'Qwen3 0.6B Q8_0 local model and license'
 build sdk 0.7.53-1 'python3 (>= 3.14), python3 (<< 3.15), libgcc-s1, libc6' \
     'Pinned Python runtime dependencies for Harness agent teams'
+build obs "$version" 'obs-studio (>= 32.1), obs-plugins, obs-stroke-glow-shadow, obs-advanced-masks, libobs0t64, libc6' \
+    'OBS Studio with Source Record, Advanced Masks, Stroke Glow Shadow and a sample scene'
 build desktop "$version" 'plasma-desktop, plasma-workspace, dolphin, konsole, python3-apt, python3-pil, python3-pyqt6.qtquick, qml6-module-qt-labs-folderlistmodel, qml6-module-qtcore, qml6-module-qtquick-controls, libglib2.0-bin, btrfs-progs, util-linux' \
     'FancyLinux Plasma desktop, launcher and system tools'
 # The pinned Kubuntu base ships NVK and NVIDIA firmware on both editions.
