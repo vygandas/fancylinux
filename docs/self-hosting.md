@@ -38,7 +38,7 @@ Edit `live/`, `artwork/` or the staging scripts, then run these commands
 from the project root.
 
 ```bash
-export VERSION=0.1.0~dev3
+export VERSION=0.1.0~dev4
 make test
 make smoke
 make packages
@@ -60,7 +60,7 @@ source. A public update service needs a separately protected signing key,
 verified client trust and a release process. The test key cannot sign the
 next release. Keep Ubuntu's regular update sources enabled.
 
-Use a new increasing version such as `0.1.0~dev4` for the next change.
+Use a new increasing version such as `0.1.0~dev5` for the next change.
 Package builds reject changed content under an existing filename, and archive
 and ISO builds require fresh destinations. Keep the Git commit, version and
 SHA-256 digest together in your test notes.
@@ -86,7 +86,7 @@ It checks an existing pack before reuse. Then disconnect the network to
 build and check the image. Pick a fresh version for each new ISO.
 
 ```bash
-export VERSION=0.1.0~dev3
+export VERSION=0.1.0~dev4
 make workstation
 (cd .local/iso && sha256sum --check "FancyLinux-$VERSION.iso.sha256")
 make smoke-workstation
@@ -114,7 +114,7 @@ account lacks access to `/dev/kvm`.
 
 ```bash
 sudo apt install qemu-system-x86 qemu-system-gui ovmf
-make preview VERSION=0.1.0~dev3
+make preview VERSION=0.1.0~dev4
 ```
 
 1. Copy the `make boot SESSION=…` command printed in the terminal.

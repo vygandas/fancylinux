@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
 
-VERSION ?= 0.1.0~dev3
+VERSION ?= 0.1.0~dev4
 SESSION ?=
 # Pass the literal values to the scripts, which validate them before use.
 override VERSION := $(value VERSION)
@@ -25,7 +25,7 @@ help:
 	  '  make workstation-repo     sign a local update for workstation users' \
 	  '  make preview    install that ISO in a new offline QEMU guest' \
 	  '  make boot SESSION=...   boot the preview disk without the ISO' \
-	  'Use VERSION=0.1.0~dev4 for the next build. See docs/self-hosting.md.'
+	  'Pass the same VERSION to the build and preview. See docs/self-hosting.md.'
 
 # Downloads are explicit. Rebuilding packages and media works offline.
 prepare:

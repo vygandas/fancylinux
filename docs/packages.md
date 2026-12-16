@@ -38,14 +38,14 @@ bash scripts/prepare-deepagents.sh
 bash scripts/stage-gpu.sh --prepare
 
 build=$(mktemp -d)
-bash scripts/build-packages.sh "$build/debs" 0.1.0~dev3
+bash scripts/build-packages.sh "$build/debs" 0.1.0~dev4
 bash scripts/build-repo.sh "$build/debs" "$build/repository"
 ```
 
 Choose a new archive output directory for each build. Keep the existing
 `debs` directory to include older versions in the next archive. The builder
 refuses to overwrite a package if its bytes changed at the same version. For
-example, after editing Harness, build `0.1.0~dev4`. When changing the SDK or
+example, after editing Harness, build `0.1.0~dev5`. When changing the SDK or
 model, bump its package version and matching Harness dependency in
 [scripts/build-packages.sh](../scripts/build-packages.sh) as well.
 

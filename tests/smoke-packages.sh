@@ -72,6 +72,11 @@ install_version() {
         [[ $(dpkg-query --admindir="$target/var/lib/dpkg" -W -f='${Status} ${Version}' "fancylinux-$pkg") == "install ok installed $version" ]]
     done
     [[ $(cat "$target/usr/share/fancylinux/version") == "$version" ]]
+    for theme in "$target/usr/share/plasma/plasmoids/org.fancylinux."{dock,menu} \
+                 "$target/usr/share/kwin/decorations/org.fancylinux.dusk"; do
+        [[ -s "$theme/metadata.json" && -s "$theme/contents/ui/main.qml" ]]
+        [[ -z $(find "$theme" -type f ! -perm 0644 -print -quit) ]]
+    done
     (cd "$target" && md5sum --check --quiet var/lib/dpkg/info/fancylinux-*.md5sums)
 }
 

@@ -49,6 +49,10 @@ cp -R "$project/live/dock" "$share/plasma/plasmoids/org.fancylinux.dock"
 install -m 0644 "$project/live/Frost.qml" "$share/plasma/plasmoids/org.fancylinux.dock/contents/ui/"
 mkdir -p "$share/kwin/decorations" "$share/konsole" "$share/icons/FancyDusk/places/64"
 cp -R "$project/live/window" "$share/kwin/decorations/org.fancylinux.dusk"
+# Windows-backed WSL checkouts can report every file as executable. The
+# applets and decoration contain data files only, regardless of checkout.
+find "$share/plasma/plasmoids/org.fancylinux."{dock,menu} \
+    "$share/kwin/decorations/org.fancylinux.dusk" -type f -exec chmod 0644 {} +
 install -Dm644 "$project/live/FancyDusk.colors" "$share/color-schemes/FancyDusk.colors"
 install -m 0644 "$project/live/konsole/"FancyLinux.{profile,colorscheme,bash} "$share/konsole/"
 install -m 0644 "$project/live/konsole/konsolerc" "$share/fancylinux/"

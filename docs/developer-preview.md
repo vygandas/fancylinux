@@ -28,6 +28,12 @@ The 16 December workstation image is 6,705,512,448 bytes. Its SHA-256 is
 This identifies one build. Rebuilding creates a fresh signing key and a
 different image digest.
 
+The USB uses [source commit 6c35834](https://github.com/vygandas/fancylinux/commit/6c358340eabfccf1e106daa3b73b090a92bbce64).
+Subsequent builds default to dev4 so the theme files can use consistent
+permissions across WSL and native Linux without changing a published package
+version. To check this USB image from the checkout, run
+`make smoke-workstation VERSION=0.1.0~dev3` with the original ISO and cached base.
+
 Run `fancy-get-communications both "$HOME/Downloads"` to download and
 verify the vendor packages with the [Slack and Discord helper](communications.md).
 The clients require separate installation and online sign-in.
@@ -53,11 +59,13 @@ are future additions.
 | Installed checks | [fancy-check and snapshot creation](images/preview-check.png) confirmed UEFI, an encrypted mapping and separate Btrfs root and home subvolumes. |
 | Encrypted recovery | [Restoring the dev2 snapshot](images/preview-recovery.png) removed a later marker in `/etc` and preserved a later home file. Reboot, unlock and login passed. |
 | Workstation dev3 ISO | The [offline package test](../tests/smoke-workstation.sh) verified the signed archive, resolved and checked all 52 packages in the install plan, and ran version checks for Node tools, OpenCode and both CPU and Vulkan model servers. |
+| Workstation installation | [Calamares completed dev3](images/workstation-install.png) on a fresh VirtualBox guest with no network. This test used normal installation, unencrypted Btrfs, no swap and a 64 GiB virtual disk. |
+| Workstation first boot | [Installed account checks](images/workstation-check.png) confirmed all five packages, UEFI, separate Btrfs root and home subvolumes and an active Docker service. Harness opened on the first login with the virtual DVD removed. |
+| Local development | [The new user ran the developer tools](images/workstation-tools.png) in Konsole. With the network adapter disabled, `fancy-code --check` returned a real reply through OpenCode and Qwen3 0.6B on CPU. |
 | Workstation updates | All five FancyLinux packages in the dev3 ISO matched the separately built update archive byte for byte. Simulated updates selected the developer package only for an existing workstation installation. |
+| USB transfer | The full 6,705,512,448-byte readback from a 32 GB SanDisk matched the dev3 SHA-256 above. The boot test used the same ISO in VirtualBox. Physical boot on the secondary PC remains to be tested. |
 
-The dev3 package test used an isolated APT simulation and temporary
-extracted binaries. A fresh dev3 VirtualBox installation is still under
-test. Verify Secure Boot, the graphics driver and sustained GPU performance
+Verify Secure Boot, the graphics driver and sustained GPU performance
 on the secondary PC before relying on this image for daily work.
 
 ## Test in VirtualBox first
@@ -86,10 +94,11 @@ QEMU. Both tests keep the installer away from physical storage.
 2. Write the full image with a USB imaging utility to an expendable stick
    with enough capacity. The current build fits on an 8 GB stick. Imaging
    erases that stick. Check the target by model and capacity before writing.
-3. On the secondary PC, use the one-time UEFI boot menu. Start the live
-   desktop and check the display, keyboard, mouse, storage and network
-   hardware. Safe graphics is available from the boot menu. Disconnect
-   networking to test the offline path.
+3. On the secondary PC, use the one-time UEFI boot menu and select the
+   USB stick. Choose **Try or Install FancyLinux Developer Preview**.
+   If the display stays black, retry with **FancyLinux (safe graphics)**.
+   Check the display, keyboard, mouse, storage and network hardware in the
+   live desktop. Disconnect networking to test the offline path.
 4. Choose **Install**, check language and keyboard, and use the normal package
    selection. Check the destination SSD by model and size again. Only use
    whole-disk erase on an empty or backed-up drive you intend to replace.
@@ -99,8 +108,10 @@ QEMU. Both tests keep the installer away from physical storage.
    passphrase somewhere safe off-device. EFI and the separate boot partition
    remain unencrypted. Create your own account with a different password.
    Review the final list of disk changes before confirming.
-6. Remove installation media at shutdown and start from the SSD. Verify
-   unlock, login, screen lock and restart. Keep the USB for recovery.
+6. Remove installation media when prompted and start from the SSD. The
+   first entry on the installed boot menu can say **Kubuntu GNU/Linux**.
+   Some installer slides and the boot logo also retain Kubuntu branding.
+   Verify unlock, login, screen lock and restart. Keep the USB for recovery.
 
 ## First boot and updates
 

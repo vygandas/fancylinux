@@ -25,8 +25,9 @@ for the scope of each installer test.
   disposable disk using the [recovery checklist](docs/recovery.md#acceptance-test).
 - [x] Verify the signed archive on the dev3 ISO and the 52-package offline install plan
   with the [workstation smoke test](tests/smoke-workstation.sh).
-- [ ] Complete a fresh dev3 VM installation, reboot without the ISO and
-  check the developer tools and local coding session as the new user.
+- [x] Complete a fresh dev3 VM installation, reboot without the ISO and
+  [check the developer tools and local coding session](docs/images/workstation-tools.png)
+  as the new user.
 - [ ] Set up a long-lived release signing process and publish verified
   updates and checksums under fancylinux.com.
 - [ ] Test offline installation and NVIDIA acceleration on the second PC.

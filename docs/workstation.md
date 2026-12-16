@@ -1,7 +1,8 @@
 # Developer workstation
 
 The workstation edition adds `fancylinux-devtools` to the installed system.
-The standard desktop can run without this optional package.
+Boot from the installed drive to use these tools. The USB live desktop
+and the core desktop edition omit the optional developer package.
 
 | Included | How to use it |
 | --- | --- |
@@ -9,6 +10,11 @@ The standard desktop can run without this optional package.
 | Ubuntu Docker Engine, Compose v2 and Buildx | Check `docker compose version` and `docker buildx version`. Inspect the daemon with `sudo docker info` when needed. |
 | Node 24.24.0, npm 11.21.3, Corepack 0.37.0, pnpm 10.33.0 and Yarn 1.22.22 | A login shell or Plasma session adds `/opt/fancylinux/toolchain/bin` to PATH. Use the project's own package manager and lockfile. |
 | OpenCode 1.19.6 with local llama.cpp | Start **OpenCode (local)** or run `fancy-code` in your project directory. |
+
+On the [first offline boot](images/workstation-check.png) of dev3 in
+VirtualBox, Docker was active. The new user ran the [version checks and
+OpenCode test](images/workstation-tools.png) from Konsole. We have yet to
+run the two project stacks or a container build on the secondary PC.
 
 ## Run a local coding session
 
