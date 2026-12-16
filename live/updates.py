@@ -9,6 +9,12 @@ from time import strftime
 
 
 ROOT = Path(__file__).resolve().parent
+if __package__:
+    from .inference import accelerator
+else:
+    sys.path.insert(0, str(ROOT))  # The scan worker runs under python -I.
+    from inference import accelerator
+
 GPU_TEST = "/usr/bin/fancy-gpu-test"
 TOOLS = {
     "discover": ("/usr/bin/plasma-discover", "--mode", "update"),
@@ -41,6 +47,9 @@ def _network():
 
 
 def _graphics(pci=Path("/sys/bus/pci/devices")):
+    card = accelerator(ROOT / "assistant")
+    if card:
+        return card.name, f"Vulkan  ·  {card.free/1024**3:.1f} of {card.total/1024**3:.1f} GiB VRAM free"
     info = _query("/usr/bin/nvidia-smi", "--query-gpu=name,driver_version,memory.total",
                   "--format=csv,noheader,nounits")
     if info:

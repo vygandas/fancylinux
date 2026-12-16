@@ -139,11 +139,25 @@ labels. Screen turns are excluded from later model prompts.
 ## Choose a local model
 
 [**Models**](images/harness-models.png) reports available system RAM and
-the NVIDIA device and free VRAM seen by the Vulkan runner. VirtualBox uses
-its own virtual display and the CPU path. On the secondary PC, open
-**Updates → Driver Manager**, then use **Test GPU** after a driver change
-and restart. The test only passes when the runner reports offloaded layers
-and completes an offline response.
+the NVIDIA device and free VRAM seen by the Vulkan runner. Starting in dev4,
+Harness detects NVIDIA cards through Vulkan with either Mesa NVK (Nouveau)
+or NVIDIA's driver. A supported card can work offline on the first boot.
+VirtualBox uses its own virtual display and the CPU path.
+
+Run `fancy-gpu-test --status` for device discovery or **Updates → Test GPU**
+for an offline Qwen3 check. The test uses the same 8,192-token context as
+chat, checks the answer and reports the number of layers on the GPU.
+If the test fails, close other GPU apps and check **Models → Rescan**.
+Use **Updates → Driver Manager** if a driver change is needed, then restart
+and test again. Driver downloads may need a network connection.
+
+Plasma System Monitor can display 0% load, 0 MHz and 0°C on Nouveau even
+during inference. On the RTX 2070 SUPER the kernel accepted GPU work while
+all three readings stayed at zero. From the checkout, run `make benchmark-gpu`
+on the installed system to compare Vulkan and CPU generation with the same
+512-token workload. It reports verified layer placement, decoding speed and
+wall time including startup. It uses the bundled model and a fixed prompt
+without changing your preferences.
 
 The bundled model is Qwen3 0.6B. Use the [optional 4B and 8B packs](model-packs.md)
 or place trusted, single-file dense Qwen3

@@ -15,7 +15,8 @@ if os.name == "posix":
 class RoutineTest(unittest.TestCase):
     def setUp(self):
         self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.enterContext(patch.dict(os.environ, HOME=str(self.home),
+        # Count generations independently of the build host's Vulkan devices.
+        self.enterContext(patch.dict(os.environ, HOME=str(self.home), FANCY_CPU_ONLY="1",
                                      XDG_CONFIG_HOME=str(self.home / "config")))
         self.documents = self.home / "Documents"
         self.documents.mkdir()

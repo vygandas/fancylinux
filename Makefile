@@ -8,7 +8,7 @@ override VERSION := $(value VERSION)
 override SESSION := $(value SESSION)
 export VERSION SESSION
 
-.PHONY: help prepare test smoke packages repo installer preview boot
+.PHONY: help prepare test smoke benchmark-gpu packages repo installer preview boot
 .PHONY: prepare-workstation workstation workstation-repo smoke-workstation
 help:
 	@printf '%s\n' \
@@ -16,6 +16,7 @@ help:
 	  '  make prepare    download and verify assistant dependencies' \
 	  '  make test       run shell syntax checks and unit tests' \
 	  '  make smoke      exercise the Qt interfaces offscreen after prepare' \
+	  '  make benchmark-gpu  compare installed Qwen3 on NVIDIA Vulkan and CPU' \
 	  '  make packages   build Debian packages in .local/packages' \
 	  '  make repo       build packages and sign a local test archive' \
 	  '  make installer  build an ISO from the pinned Kubuntu image' \
@@ -46,6 +47,9 @@ smoke:
 	python3 -B tests/smoke-control.py
 	python3 -B tests/smoke-browser.py
 	python3 -B tests/smoke-updates.py
+
+benchmark-gpu:
+	python3 -IB tests/benchmark-gpu.py
 
 packages:
 	bash scripts/build-packages.sh .local/packages "$$VERSION"

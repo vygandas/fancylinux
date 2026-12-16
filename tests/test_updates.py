@@ -7,11 +7,21 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from live import updates
+from live.inference import Accelerator
 
 
 class UpdateTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.gpu = self.enterContext(patch.object(updates, "accelerator", return_value=None))
+
+    def test_nvk_shows_the_device_used_by_harness_without_nvidia_smi(self):
+        self.gpu.return_value = Accelerator("Vulkan0", "NVIDIA GeForce RTX 2070 SUPER (NVK TU104)",
+                                            8 * 1024**3, 6 * 1024**3)
+        with patch.object(updates, "_query") as query:
+            self.assertEqual(updates._graphics(self.root),
+                             (self.gpu.return_value.name, "Vulkan  ·  6.0 of 8.0 GiB VRAM free"))
+            query.assert_not_called()
 
     def test_graphics_uses_real_driver_data_or_detects_unready_nvidia(self):
         with patch.object(updates, "_query", return_value="NVIDIA GeForce RTX 4080, 575.0, 16384"):

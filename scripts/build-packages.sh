@@ -95,7 +95,8 @@ build sdk 0.7.53-1 'python3 (>= 3.14), python3 (<< 3.15), libgcc-s1, libc6' \
     'Pinned Python runtime dependencies for Harness agent teams'
 build desktop "$version" 'plasma-desktop, plasma-workspace, dolphin, konsole, python3-apt, python3-pil, python3-pyqt6.qtquick, qml6-module-qt-labs-folderlistmodel, qml6-module-qtcore, qml6-module-qtquick-controls, libglib2.0-bin, btrfs-progs, util-linux' \
     'FancyLinux Plasma desktop, launcher and system tools'
-build harness "$version" "fancylinux-desktop (>= $version), fancylinux-sdk (= 0.7.53-1), fancylinux-model (= 0.6-1), qml6-module-qtwebengine, python3-dbus, python3-gi, gir1.2-gstreamer-1.0, gstreamer1.0-pipewire, gstreamer1.0-plugins-good, xdg-desktop-portal-kde, tesseract-ocr, tesseract-ocr-eng, libgomp1, libstdc++6, libssl3t64, libvulkan1" \
+# The pinned Kubuntu base ships NVK and NVIDIA firmware on both editions.
+build harness "$version" "fancylinux-desktop (>= $version), fancylinux-sdk (= 0.7.53-1), fancylinux-model (= 0.6-1), qml6-module-qtwebengine, python3-dbus, python3-gi, gir1.2-gstreamer-1.0, gstreamer1.0-pipewire, gstreamer1.0-plugins-good, xdg-desktop-portal-kde, tesseract-ocr, tesseract-ocr-eng, libgomp1, libstdc++6, libssl3t64, libvulkan1, mesa-vulkan-drivers, linux-firmware-nvidia-graphics" \
     'Harness chat, offline inference, desktop control and routines'
 
 # Allow identical artifacts to be reused, never silently replace a version.

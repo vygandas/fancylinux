@@ -2,9 +2,9 @@
 
 [Overview](../README.md) · [Workstation](workstation.md) · [Build on Linux](self-hosting.md) · [Recovery](recovery.md) · [Updates](packages.md)
 
-The target is the **secondary PC** with about 32 GB RAM and an unconfirmed
-NVIDIA card. Use the Windows development PC to build and test in a VM.
-Keep the main system and its disks out of the installation.
+The **secondary PC** runs FancyLinux on a Ryzen 7 2700X with 32 GB of RAM
+and a GeForce RTX 2070 SUPER. You can [build on FancyLinux](self-hosting.md)
+and test in a VM before installing on physical hardware.
 
 ## What's in this image
 
@@ -16,22 +16,27 @@ tools and its Ubuntu dependencies. The live user and
 live session launcher stay on the media. The installed account belongs to
 the sudo group. Automatic login is off by default.
 
-**Workstation dev3** is `FancyLinux-0.1.0~dev3.iso` (6.71 GB). It adds
+**Workstation dev4** is `FancyLinux-0.1.0~dev4.iso` (6,704,922,624 bytes).
+The local 16 December build has SHA-256
+`13e1be542d40fab2ebcc9ea45c8c6e81244d1b44e633fb43618a17733a62f411`.
+Both editions include Mesa NVK, NVIDIA firmware and the CPU and Vulkan
+runners. Harness detects usable NVIDIA cards through Vulkan. No driver
+switch or network request is needed on supported hardware.
+
+The workstation edition adds
 Git, Git LFS, GitHub CLI, Python 3, build-essential, Docker Engine,
 Compose v2 and Buildx. Node 24.24.0 comes with npm, Corepack, pnpm 10.33.0
 and Yarn 1.22.22. **OpenCode (local)** uses OpenCode 1.19.6 with the
 selected Harness model. See [workstation setup](workstation.md) and
 [project requirements](project-toolchains.md).
 
-The 16 December workstation image is 6,705,512,448 bytes. Its SHA-256 is
+**Earlier USB build** · `FancyLinux-0.1.0~dev3.iso` is 6,705,512,448 bytes. Its SHA-256 is
 `986e6c59cd186e34072e6e0472c5d8b7baa38326e07fcc8be0874691e091b80e`.
 This identifies one build. Rebuilding creates a fresh signing key and a
 different image digest.
 
-The USB uses [source commit 6c35834](https://github.com/vygandas/fancylinux/commit/6c358340eabfccf1e106daa3b73b090a92bbce64).
-Subsequent builds default to dev4 so the theme files can use consistent
-permissions across WSL and native Linux without changing a published package
-version. To check this USB image from the checkout, run
+The dev3 USB uses [source commit 6c35834](https://github.com/vygandas/fancylinux/commit/6c358340eabfccf1e106daa3b73b090a92bbce64).
+To check that image from the checkout, run
 `make smoke-workstation VERSION=0.1.0~dev3` with the original ISO and cached base.
 
 Run `fancy-get-communications both "$HOME/Downloads"` to download and
@@ -63,10 +68,14 @@ are future additions.
 | Workstation first boot | [Installed account checks](images/workstation-check.png) confirmed all five packages, UEFI, separate Btrfs root and home subvolumes and an active Docker service. Harness opened on the first login with the virtual DVD removed. |
 | Local development | [The new user ran the developer tools](images/workstation-tools.png) in Konsole. With the network adapter disabled, `fancy-code --check` returned a real reply through OpenCode and Qwen3 0.6B on CPU. |
 | Workstation updates | All five FancyLinux packages in the dev3 ISO matched the separately built update archive byte for byte. Simulated updates selected the developer package only for an existing workstation installation. |
-| USB transfer | The full 6,705,512,448-byte readback from a 32 GB SanDisk matched the dev3 SHA-256 above. The boot test used the same ISO in VirtualBox. Physical boot on the secondary PC remains to be tested. |
+| USB transfer | The full 6,705,512,448-byte readback from a 32 GB SanDisk matched the dev3 SHA-256 above. |
+| Physical workstation | The dev3 installation booted from the encrypted NVMe drive with UEFI, LUKS2 and separate Btrfs root and home subvolumes. The desktop, Harness and developer packages upgraded to dev4. |
+| NVIDIA acceleration | On the RTX 2070 SUPER, `fancy-gpu-test` verified 29/29 Qwen3 0.6B layers on the GPU with Mesa NVK 26.2.4. The installed Harness chat worker and OpenCode both answered on Vulkan0. The forced CPU path also answered. |
+| Qwen3 0.6B speed | One [512-token comparison](../tests/benchmark-gpu.py) measured 162.89 tokens/s on Vulkan and 35.80 on CPU. Including startup, the runs took 5.02 and 15.66 seconds respectively. Plasma's GPU sensor stayed at zero even during verified GPU execution. |
+| Workstation dev4 ISO | The signed 52-package offline plan and binary checks passed. All five FancyLinux packages matched the update archive. The GPU check also passed using the base image's Mesa 26.0.8 NVK library with the running PC's kernel. |
 
-Verify Secure Boot, the graphics driver and sustained GPU performance
-on the secondary PC before relying on this image for daily work.
+A fresh offline dev4 installation, Secure Boot and sustained GPU performance
+under a creative workload still need separate testing.
 
 ## Test in VirtualBox first
 
@@ -74,7 +83,7 @@ From the repository root on Windows, with the ISO and the matching
 `.iso.sha256` file under `.local/iso/`, run the following in PowerShell.
 
 ```powershell
-$guest = .\scripts\start-installer.ps1 -Name FancyLinux-Installer-check -Iso 'FancyLinux-0.1.0~dev3.iso'
+$guest = .\scripts\start-installer.ps1 -Name FancyLinux-Installer-check -Iso 'FancyLinux-0.1.0~dev4.iso'
 $guest
 ```
 
@@ -139,10 +148,11 @@ recover from a failed SSD. Keep an independent backup.
   Ubuntu updates. A restart may be needed. The [package guide](packages.md)
   covers the future public channel. For today's builds use a
   [signed offline update](offline-updates.md).
-- **Updates → Driver Manager** opens Kubuntu's driver tool. A driver download
-  can require internet access. Follow any signing or enrollment prompts for
-  the chosen driver. After restarting, **Test GPU** or `fancy-gpu-test` runs
-  a short offline inference and checks for actual GPU layer placement.
+- **Updates → Test GPU** or `fancy-gpu-test` runs a short offline inference
+  and checks for actual GPU layer placement. If you need a different driver,
+  **Updates → Driver Manager** opens Kubuntu's driver tool. A download may
+  require internet access. Follow any signing or enrollment prompts and
+  test again after restarting.
 - **Harness → Models** shows available memory. Start with the
   [optional 4B model](model-packs.md) and check [Automatic](agents.md#how-automatic-chooses)
   before trying 8B. Repeat while recording or editing to measure the effect

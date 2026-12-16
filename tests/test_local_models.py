@@ -38,6 +38,7 @@ class ModelsTest(unittest.TestCase):
         self.enterContext(patch.object(inference, "accelerator", self.gpu))
         self.runner = self.enterContext(patch.object(subprocess, "run"))
         self.runner.return_value.stdout = b"Ready. [end of text]"
+        self.runner.return_value.stderr = b"load_tensors: offloaded 29/29 layers to GPU"
 
     def test_inventory_does_not_run_models(self):
         view = models.inventory(self.payload)
@@ -194,6 +195,13 @@ class ModelsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "test failed"):
             models.select(self.payload, self.extra.name)
         self.assertEqual(models.inventory(self.payload)["selected"], "bundled")
+
+    def test_silent_fallback_is_not_saved_as_a_gpu_test(self):
+        self.gpu.return_value = inference.Accelerator("Vulkan0", "NVIDIA", 8 * models.GIB, 7 * models.GIB)
+        self.runner.return_value.stderr = b"load_tensors: offloaded 0/29 layers to GPU"
+        with self.assertRaisesRegex(ValueError, "test failed"):
+            models.select(self.payload, self.extra.name)
+        self.assertFalse(models._file().exists())
 
     def test_change_during_test_or_after_approval_invalidates_it(self):
         def mutate(*args, **kwargs):

@@ -1,7 +1,7 @@
 # Optional Qwen3 chat models
 
-The installer includes Qwen3 0.6B. The secondary PC may have 8 GiB of VRAM
-and 32 GiB of RAM. Start with 4B and try 8B once you have checked available
+The installer includes Qwen3 0.6B. The secondary PC has an RTX 2070 SUPER
+and 32 GB of RAM. Start with 4B and try 8B once you have checked available
 memory and response times under your usual workload. Harness checks the
 memory currently available and tests the selected model locally.
 

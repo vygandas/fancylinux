@@ -46,9 +46,11 @@ if [[ -f "$HOME/.config/fancylinux-initialized" ]]; then
 else
     echo 'INFO  Desktop defaults marker absent. Check the first Plasma login.'
 fi
-if [[ -e /dev/nvidiactl ]]; then
-    echo 'INFO  NVIDIA driver visible. Run fancy-gpu-test to check inference.'
-else
-    echo 'INFO  CPU mode. No NVIDIA driver device visible.'
+if [[ -x /usr/bin/fancy-gpu-test ]]; then
+    if gpu=$(/usr/bin/fancy-gpu-test --status); then
+        printf 'INFO  %s\n' "$gpu"
+    else
+        echo 'INFO  Could not check NVIDIA Vulkan availability.'
+    fi
 fi
 exit "$status"

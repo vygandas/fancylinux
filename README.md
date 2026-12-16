@@ -8,11 +8,13 @@ should keep working with the network disconnected.
 
 **Status · 16 December 2026**
 
-The [dev3 workstation ISO](docs/developer-preview.md) includes Git, Git LFS,
-GitHub CLI, Docker, Node 24 and [OpenCode with a local model](docs/workstation.md).
-The signed offline archive passed a 52-package install simulation and
-binary checks. A fresh dev3 installation is still being tested. The dev2
-VM passed [encrypted Btrfs recovery](docs/recovery.md#acceptance-test).
+The [dev4 workstation](docs/developer-preview.md) now runs on a dedicated
+Ryzen 7 2700X PC with a GeForce RTX 2070 SUPER. The Harness test ran
+all 29 layers of the bundled Qwen3 0.6B model on that card using Mesa NVK.
+Both installer editions include the Vulkan runner, driver and firmware.
+Open **Updates → Test GPU** or run `fancy-gpu-test` to verify local inference.
+The [workstation edition](docs/workstation.md) also includes Git, Git LFS,
+GitHub CLI, Docker, Node 24 and OpenCode with a local model.
 
 On the [persistent VM](docs/installed-vm.md), **Harness** opens to
 [private local chat](docs/agents.md). Talk to Fancy, the OS orchestrator,
@@ -51,11 +53,10 @@ and [file manager](docs/images/silver-files.png) and the Dusk [terminal](docs/im
 
 ## Next milestone
 
-Finish the fresh dev3 VM installation and verify the workstation tools
-after reboot. Then boot the [Developer Preview](docs/developer-preview.md)
-on the secondary PC.
-Confirm the actual GPU and test [automatic model selection](docs/agents.md#how-automatic-chooses)
-under load. Start with the [4B pack](docs/model-packs.md) before trying 8B.
+Verify GPU inference on a fresh [dev4 installation](docs/developer-preview.md)
+with networking disconnected. Test [automatic model selection](docs/agents.md#how-automatic-chooses)
+under load on the RTX 2070 SUPER. Start with the [4B pack](docs/model-packs.md)
+before trying 8B.
 Track new creative tools using the [ArtCraft release checklist](docs/artcraft.md).
 
 ## Project notes

@@ -30,7 +30,9 @@ for the scope of each installer test.
   as the new user.
 - [ ] Set up a long-lived release signing process and publish verified
   updates and checksums under fancylinux.com.
-- [ ] Test offline installation and NVIDIA acceleration on the second PC.
+- [x] Verify dev4 Qwen3 inference on the second PC's RTX 2070 SUPER using
+  Mesa NVK. The bundled model ran 29/29 layers on the GPU.
+- [ ] Repeat the GPU check after a fresh dev4 install with networking disconnected.
 
 ## Harness
 

@@ -49,7 +49,8 @@ EOF
 apt-get update
 apt-get --simulate --no-install-recommends --no-remove install fancylinux-harness fancylinux-devtools > plan
 mapfile -t packages < <(awk '/^Inst / {print $2}' plan)
-for package in fancylinux-{desktop,harness,sdk,model,devtools} git git-lfs gh python3 build-essential \
+for package in fancylinux-{desktop,harness,sdk,model,devtools} libvulkan1 mesa-vulkan-drivers \
+               linux-firmware-nvidia-graphics git git-lfs gh python3 build-essential \
                docker.io docker-compose-v2 docker-buildx; do
     if ! grep -E "^Inst $package(:amd64)? " plan; then
         [[ $(dpkg-query --admindir="$work/base/var/lib/dpkg" -W -f='${Status}' "$package") == "install ok installed" ]] ||
@@ -61,6 +62,9 @@ done
 for deb in debs/fancylinux-*.deb; do dpkg-deb -x "$deb" root; done
 test -x root/usr/bin/fancy-code
 test -x root/usr/bin/fancy-get-communications
+test -x root/usr/bin/fancy-gpu-test
+test -s root/usr/share/fancylinux/assistant/vulkan/libggml-vulkan.so
+unsquashfs -cat "$base" usr/share/vulkan/icd.d/nouveau_icd.json | grep -F 'libvulkan_nouveau.so'
 test -s root/usr/share/applications/org.fancylinux.Code.desktop
 
 # Never use the caller's project, shell initialization, credentials or tools.
@@ -78,6 +82,7 @@ offline=(env -i HOME="$work/home" TMPDIR="$work/home" PATH="$bin:/usr/bin:/bin"
 for backend in runner vulkan; do
     echo "$backend"
     (cd "root/usr/share/fancylinux/assistant/$backend"
+     "${offline[@]}" VK_DRIVER_FILES=/dev/null ./llama-completion --version 2>&1 | grep -F 'build 13331'
      "${offline[@]}" VK_DRIVER_FILES=/dev/null ./llama-server --version 2>&1 | grep -F 'build 13331')
 done
 echo "PASS: signed offline install plan (${#packages[@]} packages), archive checksums, developer binaries"

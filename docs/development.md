@@ -18,7 +18,7 @@ inputs. Keep home directories, credentials and VM state out of release images.
 | VirtualBox · Kubuntu 26.04 live VM | Test the full Plasma session, login and shortcuts. The [live test](live-test.md) runs with one virtual CPU, 8 GB RAM and no disk. |
 | VirtualBox · FancyLinux-Installed-v3 | Test chat, agent profiles, saved settings and routines on a 20 GiB virtual disk. |
 | VirtualBox · FancyLinux-Installer | Test [installation](developer-preview.md), account creation, LUKS2, Btrfs and offline upgrades on a fresh 64 GiB virtual disk. |
-| Second PC · 32 GB RAM, GPU unconfirmed, possibly 8 GiB VRAM | Verify the GPU model and video memory, test the driver and offline assistant, then [build and test new versions locally](self-hosting.md). |
+| FancyLinux PC · Ryzen 7 2700X, 32 GB RAM, RTX 2070 SUPER | Test NVIDIA Vulkan inference on real hardware and [build new versions locally](self-hosting.md). |
 
 The development PC already has WSL2 and Hyper-V. We built and unpacked a
 temporary test package in WSL and verified its contents. The Windows build
@@ -128,9 +128,9 @@ If memory allows, repeat with four-bit versions of
 Use the secondary PC's results to choose the default.
 
 **How will the first offline boot work?** The Harness preview bundles a
-small CPU model so the first task can run without a download. Compare
-bundling larger models in the installer with a separate offline model pack.
-Test whether the installer can also set up GPU drivers offline.
+small model with CPU and Vulkan runners. Test the bundled Mesa NVK driver
+on a fresh offline install and compare bundling larger models with supplying
+a separate offline model pack.
 
 **Do we want Kali tools?** Keep the lab optional. If needed, use a separate
 Kali VM with its own repositories and no shared home folder by default.

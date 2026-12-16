@@ -11,9 +11,9 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 if __package__:
-    from .inference import accelerator, command, completion, ram_budget
+    from .inference import accelerator, probe_model, ram_budget
 else:
-    from inference import accelerator, command, completion, ram_budget
+    from inference import accelerator, probe_model, ram_budget
 
 
 GIB = 1024 ** 3
@@ -203,24 +203,6 @@ def resolve(payload: Path) -> Path:
     return active["path"]
 
 
-def _probe(payload, path):
-    args = command(payload)
-    args[args.index("-m") + 1] = str(path)
-    # Allocate the same context as agent_runtime.infer, even for this short test.
-    args[args.index("-c") + 1] = "8192"
-    args[args.index("-n") + 1] = "16"
-    prompt = (b"<|im_start|>user\nReply with only the word Ready.<|im_end|>\n"
-              b"<|im_start|>assistant\n<think>\n\n</think>\n\n")
-    try:
-        result = subprocess.run(args, cwd=Path(args[0]).parent, input=prompt, stdout=subprocess.PIPE,
-                                stderr=subprocess.DEVNULL, check=True, timeout=90)
-        if completion(result.stdout).casefold().rstrip(".!") != "ready":
-            raise ValueError
-        return "--device" in args
-    except (OSError, ValueError, subprocess.SubprocessError):
-        raise ValueError("The offline chat test failed. Model selection is unchanged.") from None
-
-
 def select(payload: Path, model_id: str) -> None:
     _, _, models, _ = _scan(payload)
     tested = {key: m["probe"] for key, m in models.items() if m.get("probe")}
@@ -230,14 +212,17 @@ def select(payload: Path, model_id: str) -> None:
             raise ValueError("Model unavailable. Rescan and check available RAM.")
         if not model["verified"]:
             start = time.monotonic()
-            used_gpu_runner = _probe(payload, model["path"])
+            try:
+                used_gpu = probe_model(payload, model["path"]) is not None
+            except (OSError, ValueError, subprocess.SubprocessError):
+                raise ValueError("The offline chat test failed. Model selection is unchanged.") from None
             seconds = round(time.monotonic() - start, 1)
             current = _scan(payload)[2].get(model_id)
             if not current or current.get("stamp") != model["stamp"]:
                 raise ValueError("Model changed during the test. Rescan and try again.")
             if not current["available"]:
                 raise ValueError("Not enough free RAM after the test. Rescan and try again.")
-            tested[model_id] = {"stamp": model["stamp"], "seconds": seconds, "gpu": used_gpu_runner}
+            tested[model_id] = {"stamp": model["stamp"], "seconds": seconds, "gpu": used_gpu}
     path = _file()
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     temp = NamedTemporaryFile(dir=path.parent, delete=False)

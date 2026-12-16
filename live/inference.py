@@ -58,8 +58,9 @@ def cpu_fits(model):
 def accelerator(payload: Path) -> Accelerator | None:
     """Query the same backend that allocates the layers, including on multi-GPU PCs."""
     binary = payload / "vulkan" / "llama-completion"
-    if (os.getenv("FANCY_CPU_ONLY") == "1" or not binary.is_file()
-            or not Path("/dev/nvidiactl").exists()):
+    # Mesa NVK uses DRM render nodes and has no /dev/nvidiactl. Let the
+    # bundled Vulkan runtime report the devices it can actually open.
+    if os.getenv("FANCY_CPU_ONLY") == "1" or not binary.is_file():
         return None
     try:
         result = subprocess.run([str(binary), "--offline", "--list-devices"],
@@ -70,7 +71,7 @@ def accelerator(payload: Path) -> Accelerator | None:
         return None
     cards = []
     for line in result.stdout.decode(errors="replace").splitlines():
-        match = re.fullmatch(r"\s*(Vulkan[0-9]+): (.*NVIDIA.*?) \(([0-9]{1,9}) MiB, ([0-9]{1,9}) MiB free\)\s*",
+        match = re.fullmatch(r"\s*(Vulkan[0-9]+): (NVIDIA\b.*?) \(([0-9]{1,9}) MiB, ([0-9]{1,9}) MiB free\)\s*",
                              line, re.I)
         if match:
             device, name, total, free = match.groups()
@@ -108,3 +109,30 @@ def completion(stdout: bytes) -> str:
     if not answer or "<think>" in answer or "<|im_" in answer:
         raise ValueError("The model didn't return a usable summary.")
     return answer
+
+
+def probe_model(payload: Path, model: Path, *, require_gpu=False) -> tuple[int, int] | None:
+    """Run a fixed offline chat prompt. Return (offloaded, total) or None on CPU."""
+    args = command(payload)
+    gpu = "--device" in args
+    if require_gpu and not gpu:
+        raise ValueError("NVIDIA Vulkan unavailable or VRAM low. Check Models or close GPU apps.")
+    if gpu:
+        # b13331 emits the layer count at info level. Only collect logs
+        # for this fixed test prompt, never for a user's conversation.
+        args[args.index("-lv") + 1] = "4"
+    args[args.index("-m") + 1] = str(model)
+    args[args.index("-c") + 1] = "8192"  # Match agent_runtime.infer.
+    args[args.index("-n") + 1] = "16"
+    prompt = (b"<|im_start|>user\nReply with only the word Ready.<|im_end|>\n"
+              b"<|im_start|>assistant\n<think>\n\n</think>\n\n")
+    result = subprocess.run(args, cwd=Path(args[0]).parent, input=prompt, capture_output=True,
+                            check=True, timeout=90)
+    if completion(result.stdout).casefold().rstrip(".!") != "ready":
+        raise ValueError("The offline model returned an unexpected answer.")
+    if not gpu:
+        return None
+    layers = re.search(rb"offloaded (\d+)/(\d+) layers to GPU", result.stderr)
+    if not layers or not 0 < int(layers[1]) <= int(layers[2]):
+        raise ValueError("Could not verify an NVIDIA layer offload.")
+    return int(layers[1]), int(layers[2])
