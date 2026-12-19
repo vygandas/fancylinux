@@ -1,0 +1,15 @@
+#!/bin/bash
+set -eu
+ready() {
+  curl -fsS --max-time 3 http://127.0.0.1:8001/v1/models 2>/dev/null | grep -q 'acestep-v15-' && curl -fs --max-time 3 http://127.0.0.1:3000/ >/dev/null
+}
+if ready; then exec xdg-open http://127.0.0.1:3000/; fi
+"$HOME/.local/bin/ace-step-ui" "$@" &
+app=$!
+trap 'kill -TERM "$app" 2>/dev/null || true' EXIT
+trap 'exit 130' INT TERM
+while kill -0 "$app" 2>/dev/null; do
+  if ready; then xdg-open http://127.0.0.1:3000/ || true; break; fi
+  sleep 2
+done
+wait "$app"

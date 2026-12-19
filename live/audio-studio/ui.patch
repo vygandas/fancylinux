@@ -1,0 +1,92 @@
+diff --git a/index.html b/index.html
+index 6d702fd..50c2fcb 100644
+--- a/index.html
++++ b/index.html
+@@ -23,38 +23 @@
+-    <script src="https://cdn.tailwindcss.com"></script>
+-    <script>
+-      tailwind.config = {
+-        darkMode: 'class',
+-        theme: {
+-          extend: {
+-            colors: {
+-              suno: {
+-                DEFAULT: '#09090b',
+-                sidebar: '#000000',
+-                panel: '#121214',
+-                card: '#18181b',
+-                hover: '#27272a',
+-                border: '#27272a',
+-              }
+-            },
+-            fontFamily: {
+-              sans: ['Inter', 'sans-serif'],
+-            },
+-            animation: {
+-              'gradient-x': 'gradient-x 15s ease infinite',
+-            },
+-            keyframes: {
+-              'gradient-x': {
+-                '0%, 100%': {
+-                  'background-size': '200% 200%',
+-                  'background-position': 'left center'
+-                },
+-                '50%': {
+-                  'background-size': '200% 200%',
+-                  'background-position': 'right center'
+-                },
+-              },
+-            }
+-          }
+-        }
+-      }
+-    </script>
++    <link rel="stylesheet" href="/local.css">
+@@ -62 +24,0 @@
+-      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+diff --git a/server/src/index.ts b/server/src/index.ts
+index 15e9c1f..85edd3f 100644
+--- a/server/src/index.ts
++++ b/server/src/index.ts
+@@ -428,2 +428,2 @@ cron.schedule('0 3 * * *', async () => {
+-// Start server on all interfaces for LAN access
+-app.listen(config.port, '0.0.0.0', () => {
++// Start server on loopback
++app.listen(config.port, '127.0.0.1', () => {
+@@ -434,11 +433,0 @@ app.listen(config.port, '0.0.0.0', () => {
+-  // Show LAN access info
+-  import('os').then(os => {
+-    const nets = os.networkInterfaces();
+-    for (const name of Object.keys(nets)) {
+-      for (const net of nets[name] || []) {
+-        if (net.family === 'IPv4' && !net.internal) {
+-          console.log(`LAN access: http://${net.address}:${config.port}`);
+-        }
+-      }
+-    }
+-  });
+diff --git a/server/src/services/acestep.ts b/server/src/services/acestep.ts
+index 36680f5..b07e702 100644
+--- a/server/src/services/acestep.ts
++++ b/server/src/services/acestep.ts
+@@ -522 +522,12 @@ async function processGenerationViaGradio(
+-  const args = await buildGradioArgs(params);
++  const old = await buildGradioArgs(params);
++  // ACE-Step 1.5 Gradio hides task type and caption state and adds sampler, fades and edit controls.
++  if (params.taskType && params.taskType !== 'text2music') {
++    throw new Error('Use native Gradio for other task types');
++  }
++  if (params.instrumental) old[1] = '[Instrumental]';
++  const args = [
++    ...old.slice(0,20), false, ...old.slice(21,26),
++    'euler',0,0,true,'double',0.02,0.06,'haar',old[26],old[27],'128k',48000,
++    ...old.slice(28,37),...old.slice(38,48),0,0,old[48],old[49],
++    'balanced',0.5,0,'',false,null,null,0,1,1,old[50]
++  ];
+diff --git a/vite.config.ts b/vite.config.ts
+index 867a9f5..2999469 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -10 +10 @@ export default defineConfig(({ mode }) => {
+-      host: '0.0.0.0',
++      host: '127.0.0.1',

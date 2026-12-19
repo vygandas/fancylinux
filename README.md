@@ -8,6 +8,9 @@ should keep working with the network disconnected.
 
 **Development · dev6**
 
+Run `make audio-studio` for [podcast cleanup and local music generation](docs/audio-studio.md)
+with ACE-Step UI and global Codex and Claude skills.
+
 The [Workstation defaults](docs/workstation.md#workstation-defaults-in-dev6)
 now include Kitty, Zsh, extra OBS plugins and a read-only `fancy-doctor` check.
 Both editions use lighter window effects. A fresh dev6 installation still needs testing.

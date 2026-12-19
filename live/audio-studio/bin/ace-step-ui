@@ -1,0 +1,37 @@
+#!/bin/bash
+set -eu
+cd "$HOME/.local/share/audio-studio"
+export ACESTEP_PATH=$PWD/ace HF_HUB_OFFLINE=1 GRADIO_ANALYTICS_ENABLED=False
+export ACESTEP_LM_MODEL_PATH=acestep-5Hz-lm-1.7B ACESTEP_INIT_LLM=true ACESTEP_LM_BACKEND=pt
+case ${1:-turbo} in
+ turbo|sft) export ACESTEP_CONFIG_PATH=acestep-v15-${1:-turbo} ;;
+ *) echo 'Usage: ace-step-ui [turbo|sft]'; exit 2 ;;
+esac
+export PATH="/opt/fancylinux/toolchain/bin:$PATH"
+python3 - <<'PY'
+import socket
+for port in (3000, 3001, 8001):
+    with socket.socket() as sock:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            sock.bind(("127.0.0.1", port))
+        except OSError as error:
+            raise SystemExit(f"Cannot bind local port {port}: {error}")
+PY
+pids=()
+stop() {
+ for pid in "${pids[@]}"; do kill -TERM -- "-$pid" 2>/dev/null || true; done
+}
+trap stop EXIT
+trap 'exit 130' HUP INT TERM
+(cd ace && exec setsid .venv/bin/acestep --enable-api --init_service true \
+    --config_path "$ACESTEP_CONFIG_PATH" --init_llm true \
+    --lm_model_path "$ACESTEP_LM_MODEL_PATH" --backend pt \
+    --server-name 127.0.0.1 --port 8001) &
+pids+=($!)
+(cd ui/server && exec setsid node --import tsx src/index.ts) &
+pids+=($!)
+(cd ui && exec setsid node node_modules/vite/bin/vite.js --strictPort --host 127.0.0.1) &
+pids+=($!)
+echo 'Open http://127.0.0.1:3000 once the model is ready. Ctrl+C stops all three processes.'
+wait -n

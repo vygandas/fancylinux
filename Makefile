@@ -8,11 +8,14 @@ override VERSION := $(value VERSION)
 override SESSION := $(value SESSION)
 export VERSION SESSION
 
+.PHONY: audio-studio smoke-audio
 .PHONY: help prepare test smoke benchmark-gpu packages repo installer preview boot
 .PHONY: prepare-obs prepare-workstation workstation workstation-repo smoke-workstation
 help:
 	@printf '%s\n' \
 	  'FancyLinux · run from a Linux amd64 checkout as a regular user' \
+	  '  make audio-studio  install podcast cleanup, ACE-Step UI and agent skills' \
+	  '  make smoke-audio   check installed audio tools and generate test clips' \
 	  '  make prepare    cache assistant dependencies and Source Record' \
 	  '  make prepare-obs    cache Ubuntu OBS packages for both installers' \
 	  '  make test       run shell syntax checks and unit tests' \
@@ -44,7 +47,7 @@ prepare-workstation: prepare prepare-obs
 	if [[ -d .local/dev-pack ]]; then bash scripts/prepare-dev-pack.sh --check; else bash scripts/prepare-dev-pack.sh; fi
 
 test:
-	@for script in scripts/*.sh tests/*.sh live/fancy-check; do bash -n "$$script"; done
+	@for script in scripts/*.sh tests/*.sh live/audio-studio/bin/ace-step-ui live/audio-studio/studio-start live/fancy-check; do bash -n "$$script"; done
 	python3 -B -m unittest discover -s tests -v
 
 smoke:
@@ -80,3 +83,9 @@ preview:
 
 boot:
 	bash scripts/preview-installer.sh --boot "$$SESSION"
+
+audio-studio:
+	bash scripts/install-audio-studio.sh
+
+smoke-audio:
+	bash tests/smoke-audio.sh

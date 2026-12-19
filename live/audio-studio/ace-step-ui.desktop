@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=ACE-Step UI
+Comment=Generate local music. Keep the terminal open while working.
+Exec=@HOME@/.local/share/audio-studio/tools/studio-start
+Icon=audio-x-generic
+Terminal=true
+Categories=AudioVideo;Audio;Music;
+Actions=SFT;
+
+[Desktop Action SFT]
+Name=Start SFT
+Exec=@HOME@/.local/share/audio-studio/tools/studio-start sft
