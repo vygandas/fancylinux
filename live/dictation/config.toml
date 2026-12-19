@@ -1,0 +1,32 @@
+[hotkey]
+enabled = false
+
+[whisper]
+model = "base.en"
+language = "en"
+
+[audio]
+keep_failed_recordings = false
+
+[audio.feedback]
+enabled = true
+
+[output]
+keep_undelivered_text = false
+mode = "paste"
+driver_order = ["eitype", "clipboard"]
+paste_keys = "ctrl+v"
+restore_clipboard = true
+restore_clipboard_delay_ms = 350
+fallback_to_clipboard = true
+
+[output.notification]
+on_recording_start = true
+on_recording_stop = true
+on_transcription = false
+
+[history]
+enabled = false
+
+[osd]
+enabled = false

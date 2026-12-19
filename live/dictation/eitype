@@ -1,0 +1,42 @@
+#!/usr/bin/python3
+"""Private Voxtype paste adapter for KDE's keyboard portal."""
+import ctypes
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+# The wheel bundles an older xkbcommon missing keymap symbols.
+ctypes.CDLL("libxkbcommon.so.0", mode=ctypes.RTLD_GLOBAL)
+sys.path.insert(0, str(Path(__file__).parent / "py"))
+from eitype import EiType
+
+
+def paste():
+    token = Path.home() / ".local/state/fancylinux/dictation/portal-token"
+    token.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    saved = token.read_text() if token.exists() else None
+    keyboard, replacement = EiType.connect_portal_with_token(saved)
+    with keyboard:
+        if replacement:
+            token.write_text(replacement)
+        # Allow the original window to regain focus after a permission dialog.
+        time.sleep(0.15 if not saved else 0.03)
+        keyboard.hold_modifier("ctrl")
+        try:
+            keyboard.press_key("v")
+        finally:
+            keyboard.release_modifiers()
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] != ["-M", "ctrl", "-k", "v"]:
+        sys.exit("Only Ctrl+V is supported")
+    os.umask(0o077)
+    try:
+        paste()
+    except RuntimeError:
+        subprocess.run(["notify-send", "FancyLinux dictation",
+                        "Automatic paste unavailable. Try Ctrl+V."])
+        sys.exit(1)

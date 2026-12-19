@@ -8,6 +8,9 @@ should keep working with the network disconnected.
 
 **Development · dev6**
 
+On Plasma Wayland, run `make dictation` for [offline voice typing](docs/dictation.md).
+Tap **Ctrl + Super** to start and again to paste into the focused field.
+
 Run `make audio-studio` for [podcast cleanup and local music generation](docs/audio-studio.md)
 with ACE-Step UI and global Codex and Claude skills.
 

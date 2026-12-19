@@ -8,6 +8,7 @@ override VERSION := $(value VERSION)
 override SESSION := $(value SESSION)
 export VERSION SESSION
 
+.PHONY: dictation
 .PHONY: audio-studio smoke-audio
 .PHONY: image-studio image-studio-research smoke-image
 .PHONY: help prepare test smoke benchmark-gpu packages repo installer preview boot
@@ -15,6 +16,7 @@ export VERSION SESSION
 help:
 	@printf '%s\n' \
 	  'FancyLinux · run from a Linux amd64 checkout as a regular user' \
+	  '  make dictation  install local voice typing for this Plasma user' \
 	  '  make audio-studio  install podcast cleanup, ACE-Step UI and agent skills' \
 	  '  make smoke-audio   check installed audio tools and generate test clips' \
 	  '  make image-studio  install local thumbnail tools, ComfyUI and agent skills' \
@@ -87,6 +89,9 @@ preview:
 
 boot:
 	bash scripts/preview-installer.sh --boot "$$SESSION"
+
+dictation:
+	bash scripts/install-dictation.sh
 
 audio-studio:
 	bash scripts/install-audio-studio.sh

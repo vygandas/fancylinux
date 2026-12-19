@@ -165,6 +165,9 @@ tools, local models and how a task moves from assignment to a verified result.
 
 ## System-wide dictation
 
+The [Voxtype prototype](docs/dictation.md) installs per user with `make dictation`.
+Bundling it for offline first boot and the checks below remain open.
+
 Build a free, local alternative to Wispr Flow. The user should be able to
 dictate directly into the app they are already using.
 

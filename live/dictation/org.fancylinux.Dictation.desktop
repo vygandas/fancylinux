@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=FancyLinux Dictation
+Comment=Start or finish local voice typing
+Icon=audio-input-microphone
+Exec="@VOXTYPE@" record toggle
+Terminal=false
+StartupNotify=false
+X-KDE-Shortcuts=Ctrl+Meta
