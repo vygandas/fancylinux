@@ -9,6 +9,7 @@ override SESSION := $(value SESSION)
 export VERSION SESSION
 
 .PHONY: audio-studio smoke-audio
+.PHONY: image-studio image-studio-research smoke-image
 .PHONY: help prepare test smoke benchmark-gpu packages repo installer preview boot
 .PHONY: prepare-obs prepare-workstation workstation workstation-repo smoke-workstation
 help:
@@ -16,6 +17,9 @@ help:
 	  'FancyLinux · run from a Linux amd64 checkout as a regular user' \
 	  '  make audio-studio  install podcast cleanup, ACE-Step UI and agent skills' \
 	  '  make smoke-audio   check installed audio tools and generate test clips' \
+	  '  make image-studio  install local thumbnail tools, ComfyUI and agent skills' \
+	  '  make image-studio-research  also install research-only Qwen Image 2.1 Turbo' \
+	  '  make smoke-image   verify local generation, edits, cutouts and upscaling' \
 	  '  make prepare    cache assistant dependencies and Source Record' \
 	  '  make prepare-obs    cache Ubuntu OBS packages for both installers' \
 	  '  make test       run shell syntax checks and unit tests' \
@@ -47,7 +51,7 @@ prepare-workstation: prepare prepare-obs
 	if [[ -d .local/dev-pack ]]; then bash scripts/prepare-dev-pack.sh --check; else bash scripts/prepare-dev-pack.sh; fi
 
 test:
-	@for script in scripts/*.sh tests/*.sh live/audio-studio/bin/ace-step-ui live/audio-studio/studio-start live/fancy-check; do bash -n "$$script"; done
+	@for script in scripts/*.sh tests/*.sh live/image-studio/launcher live/audio-studio/bin/ace-step-ui live/audio-studio/studio-start live/fancy-check; do bash -n "$$script"; done
 	python3 -B -m unittest discover -s tests -v
 
 smoke:
@@ -89,3 +93,12 @@ audio-studio:
 
 smoke-audio:
 	bash tests/smoke-audio.sh
+
+image-studio:
+	bash scripts/install-image-studio.sh
+
+image-studio-research:
+	bash scripts/install-image-studio.sh --research
+
+smoke-image:
+	bash tests/smoke-image.sh

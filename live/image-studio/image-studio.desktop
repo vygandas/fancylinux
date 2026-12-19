@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=FancyLinux Image Studio
+Comment=Open local ComfyUI for image generation and editing
+Exec="@HOME@/.local/bin/image-studio" open
+Icon=applications-graphics
+Terminal=true
+Categories=Graphics;Photography;

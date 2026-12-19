@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -eu
+root=$HOME/.local/share/image-studio
+exec "$root/env/bin/python" "$root/studio.py" "${0##*/}" "$@"
