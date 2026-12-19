@@ -44,7 +44,19 @@ if [ ! -e "$config/fancylinux-initialized" ]; then
     kwriteconfig6 --file dolphinrc --group IconsMode --key IconSize 64
     kwriteconfig6 --file dolphinrc --group IconsMode --key PreviewSize 64
     kwriteconfig6 --file dolphinrc --group General --key ShowSelectionToggle --type bool false
-    cp -n /usr/share/fancylinux/konsolerc "$config/konsolerc"
+    terminal=org.kde.konsole
+    if [ -f /usr/share/konsole/FancyLinuxZsh.profile ] && [ -x /usr/bin/kitty ] && [ -x /usr/bin/zsh ]; then
+        terminal=kitty
+        kwriteconfig6 --file kdeglobals --group General --key TerminalApplication kitty
+        kwriteconfig6 --file kdeglobals --group General --key TerminalService kitty.desktop
+        if [ ! -e "$config/konsolerc" ]; then
+            sed 's/FancyLinux.profile/FancyLinuxZsh.profile/g' /usr/share/fancylinux/konsolerc > "$config/konsolerc"
+        fi
+    else
+        cp -n /usr/share/fancylinux/konsolerc "$config/konsolerc"
+    fi
+    kwriteconfig6 --file kwinrc --group Effect-translucency --key MoveResize 95
+    kwriteconfig6 --file kwinrc --group Effect-wobblywindows --key WobblynessLevel 0
     example="/usr/share/fancylinux/assistant/Studio handoff.md"
     if [ -f "$example" ]; then
         # Before Plasma's first login xdg-user-dir can return HOME for
@@ -58,7 +70,7 @@ if [ ! -e "$config/fancylinux-initialized" ]; then
     fi
     # Preserve the real desktop IDs, launch commands, translations and actions
     # so pinned applications and their open windows stay grouped in the dock.
-    for app in org.kde.dolphin:files org.kde.kate:notes org.kde.konsole:terminal systemsettings:settings; do
+    for app in org.kde.dolphin:files org.kde.kate:notes "$terminal:terminal" systemsettings:settings; do
         file="${app%:*}.desktop"
         if [ ! -e "$data/applications/$file" ]; then
             sed "0,/^Icon=/{s|^Icon=.*|Icon=/usr/share/fancylinux/icons/${app#*:}.svg|;}" \

@@ -10,6 +10,8 @@ base=$(realpath -- "$base")
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 mkdir -p "$work"/{scripts,bin,.local}
+mkdir -p "$work/live/workstation"
+cp "$project/live/workstation/packages.txt" "$work/live/workstation/"
 cp "$project/scripts/prepare-dev-pack.sh" "$work/scripts/"
 cp -R --reflink=auto "$project/.local/dev-pack" "$work/.local/"
 printf '#!/bin/sh\nexit 95\n' > "$work/bin/curl"

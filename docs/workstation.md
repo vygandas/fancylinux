@@ -16,6 +16,34 @@ VirtualBox, Docker was active. The new user ran the [version checks and
 OpenCode test](images/workstation-tools.png) from Konsole. We have yet to
 run the two project stacks or a container build on the secondary PC.
 
+## Workstation defaults in dev6
+
+New Workstation accounts get [Kitty](../live/workstation/kitty.conf) as
+the KDE terminal. Kitty and Konsole start [Zsh](../live/workstation/zshrc)
+with Git status, history search, completion, suggestions and highlighting.
+The login shell stays unchanged. Use `Ctrl+Shift+T` for a tab, `Ctrl+Shift+N`
+for a window and `Ctrl+Shift+D` or `Ctrl+Shift+E` for splits. Use `Ctrl+R` to
+search command history. Both editions set 95% opacity while dragging and
+the lowest wobble preset on first login.
+
+Run `live/fancy-doctor` from the checkout or `fancy-doctor` on an installed
+dev6 Workstation. It checks the [additional Ubuntu packages](../live/workstation/packages.txt),
+compares selected settings locally and lists [optional commands](../live/workstation/optional.txt).
+It returns 1 for missing required packages. Custom settings and absent optional
+commands are informational. It does not launch the tools or print file contents.
+Codex, Claude, ArtCraft and the other optional tools still need separate installation.
+
+The [staging script](../scripts/stage-workstation.sh) uses an explicit list of
+reviewed templates. Edit those files in Git. Keep account settings, CLI sign-ins,
+shell history, device identifiers, screen sharing grants and OBS profiles private.
+Use the [portable OBS sample](obs.md) and choose capture devices and encoders
+on each machine. The extra plugins are installed without activating their filters.
+
+Package upgrades leave existing home files in place. Compare your settings with
+`/etc/skel/.zshrc` and `/etc/skel/.config/kitty/kitty.conf` before adopting changes.
+The offline updater only upgrades installed packages. Older systems missing new
+dependencies need the additional Ubuntu packages before upgrading devtools.
+
 ## Run a local coding session
 
 1. In **Harness → Models**, select a tested model or use Automatic. For

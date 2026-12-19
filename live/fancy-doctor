@@ -1,0 +1,58 @@
+#!/usr/bin/python3 -I
+"""Compare reviewed workstation defaults with this account, without printing values."""
+import configparser
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+
+def main():
+    here = Path(__file__).resolve().parent
+    source = here / "workstation"
+    installed = here == Path("/usr/bin")
+    if installed:
+        source = Path("/usr/share/fancylinux/workstation")
+    home = Path.home()
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
+    expected = (source / "packages.txt").read_text().splitlines()
+    result = subprocess.run(
+        ["/usr/bin/dpkg-query", "-W", "-f=${Package} ${db:Status-Status}\\n", *expected],
+        text=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+    )
+    present = set(result.stdout.splitlines())
+    missing = [name for name in expected if name + " installed" not in present]
+    print("Workstation packages missing", ", ".join(missing) or "none")
+    for tool in (source / "optional.txt").read_text().splitlines():
+        found = shutil.which(tool) or os.access(home / ".local/bin" / tool, os.X_OK)
+        print("FOUND" if found else "OPTIONAL", tool)
+    for name, actual, template, filename in (
+        ("Zsh", home / ".zshrc", ".zshrc", "zshrc"),
+        ("Kitty", config / "kitty/kitty.conf", ".config/kitty/kitty.conf", "kitty.conf"),
+    ):
+        default = Path("/etc/skel") / template if installed else source / filename
+        try:
+            same = actual.read_bytes() == default.read_bytes()
+        except OSError:
+            print("UNAVAILABLE", name)
+        else:
+            print("DEFAULT" if same else "CUSTOM", name)
+    for file, group, key, value in (
+        ("kdeglobals", "General", "TerminalApplication", "kitty"),
+        ("kwinrc", "Effect-translucency", "MoveResize", "95"),
+        ("kwinrc", "Effect-wobblywindows", "WobblynessLevel", "0"),
+    ):
+        settings = configparser.ConfigParser(interpolation=None, strict=False)
+        try:
+            settings.read(config / file, encoding="utf-8")
+            setting = settings.get(group, key, fallback=None)
+        except (configparser.Error, UnicodeError):
+            print("UNAVAILABLE", key)
+            continue
+        print("DEFAULT" if setting == value else "CUSTOM", key)
+    return int(bool(missing))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

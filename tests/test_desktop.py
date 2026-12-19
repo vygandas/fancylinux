@@ -1,3 +1,5 @@
+import tempfile
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -21,11 +23,21 @@ class DesktopCommandTest(unittest.TestCase):
         for text in ("open settings and reset", "open https://example.com", "launch kate file.txt",
                      "start terminal -e bash", "please /click 1 1", "delete all my files"):
             self.assertIsNone(desktop.command(text))
-        with patch("live.desktop.subprocess.Popen") as start:
+        with patch("live.desktop._terminal", return_value="konsole"), patch("live.desktop.subprocess.Popen") as start:
             answer = desktop.perform_one("Open the terminal", self.fail, self.fail)
             self.assertIn("Terminal", answer)
             self.assertEqual(start.call_args.args[0], ["/usr/bin/konsole"])
             self.assertFalse(start.call_args.kwargs.get("shell"))
+
+    def test_workstation_terminal(self):
+        with tempfile.TemporaryDirectory() as config, patch.dict("os.environ", XDG_CONFIG_HOME=config), \
+                patch("live.desktop.Path.is_file", return_value=True):
+            settings = Path(config) / "kdeglobals"
+            settings.write_text("[General]\nTerminalApplication=kitty -e bad\n")
+            self.assertEqual(desktop.command("open terminal")[1][0], "/usr/bin/konsole")
+            settings.write_text("[General]\nTerminalApplication=kitty\n")
+            self.assertEqual(desktop.command("open terminal")[1][0], "/usr/bin/kitty")
+            self.assertEqual(desktop.command("open konsole")[1][0], "/usr/bin/konsole")
 
     def test_readable_text_is_bounded_and_screens_stay_off_disk(self):
         with patch("live.desktop.subprocess.run") as ocr:

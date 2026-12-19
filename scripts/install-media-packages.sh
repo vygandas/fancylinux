@@ -42,6 +42,10 @@ done
 test -s /usr/share/fancylinux/obs-studio.json
 test -s /usr/share/fancylinux/assistant/model.gguf
 if [[ -f $root/workstation ]]; then
+    test -x /usr/bin/kitty
+    test -x /usr/bin/zsh
+    test -s /etc/skel/.zshrc
+    test -s /etc/skel/.config/kitty/kitty.conf
     test -x /usr/bin/docker
     test -x /usr/bin/git
     test -x /usr/bin/opencode

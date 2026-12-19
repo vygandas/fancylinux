@@ -104,6 +104,8 @@ if [[ $pack_name == obs-pack ]]; then
     requested=(obs-studio obs-plugins obs-stroke-glow-shadow obs-advanced-masks)
 else
     requested=(git git-lfs gh python3 build-essential docker.io docker-compose-v2)
+    mapfile -t extras < "$project/live/workstation/packages.txt"
+    requested+=("${extras[@]}")
     # docker.io provides the virtual docker-cli package itself on this base.
     if apt-cache show docker-buildx 2>/dev/null | grep -Fx 'Package: docker-buildx' >/dev/null; then
         requested+=(docker-buildx)

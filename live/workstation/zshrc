@@ -1,0 +1,45 @@
+typeset -U path
+path=("$HOME/.local/bin" "$path[@]")
+export PATH
+
+HISTFILE=$HOME/.zsh_history
+HISTSIZE=100000
+SAVEHIST=50000
+setopt share_history hist_ignore_all_dups hist_ignore_space hist_reduce_blanks hist_find_no_dups
+bindkey -e
+bindkey '^R' history-incremental-search-backward
+for key in '^[[A' '^[OA'; do bindkey "$key" history-beginning-search-backward; done
+for key in '^[[B' '^[OB'; do bindkey "$key" history-beginning-search-forward; done
+unset key
+
+# Ubuntu normally loads completion in /etc/zsh/zshrc.
+if (( ! $+functions[compdef] )); then
+  autoload -Uz compinit
+  compinit
+fi
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}'
+autoload -Uz vcs_info add-zsh-hook
+zstyle ':vcs_info:*' enable git
+zstyle ':vcs_info:git:*' formats '  ·  %b'
+zstyle ':vcs_info:git:*' actionformats '  ·  %b (%a)'
+add-zsh-hook precmd vcs_info
+_fancy_title() {
+  [[ -n $KITTY_WINDOW_ID ]] || return 0
+  local folder=${PWD:t}
+  [[ $PWD == $HOME ]] && folder=Home
+  print -rn -- $'\e]2;'${(V)folder}'  ·  zsh'$'\a'
+}
+add-zsh-hook precmd _fancy_title
+setopt prompt_subst
+PROMPT='%B%F{blue}%n%f%b%F{8}@%m%f  %B%F{cyan}%3~%f%b%F{magenta}${vcs_info_msg_0_}%f
+%(?.%F{green}.%F{red}%? )❯%f '
+RPROMPT='%F{8}%D{%H:%M}%f'
+
+
+alias ls='ls --color=auto' ll='ls -alF' la='ls -A' grep='grep --color=auto'
+alias g=git gst='git status -sb' ga='git add' gd='git diff' gc='git commit' gco='git checkout' glog='git log --oneline --graph --decorate'
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
+source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

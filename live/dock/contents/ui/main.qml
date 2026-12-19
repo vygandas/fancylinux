@@ -32,7 +32,7 @@ PlasmoidItem {
             "applications:org.fancylinux.Wallpapers.desktop",
             "applications:org.kde.kate.desktop",
             "applications:org.fancylinux.Launcher.desktop",
-            "applications:org.kde.konsole.desktop",
+            "preferred://terminal",
             "applications:org.fancylinux.Browser.desktop",
             "applications:systemsettings.desktop"
         ]

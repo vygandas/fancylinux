@@ -3,7 +3,7 @@
 set -euo pipefail
 export LC_ALL=C
 project=$(cd "$(dirname "$0")/.." && pwd)
-iso=${1:-$project/.local/iso/FancyLinux-0.1.0~dev5.iso}
+iso=${1:-$project/.local/iso/FancyLinux-0.1.0~dev6.iso}
 [[ $# -le 1 && -f "$iso" && $(id -u) != 0 ]] || {
     echo 'Usage as a regular user: bash tests/smoke-workstation.sh [LOCAL_ISO]' >&2
     exit 1
@@ -54,11 +54,15 @@ if dpkg --compare-versions "$(cat media/workstation)" ge 0.1.0~dev5; then
     requested+=(fancylinux-obs)
     obs=(fancylinux-obs obs-studio obs-plugins obs-stroke-glow-shadow obs-advanced-masks)
 fi
+extras=()
+if dpkg --compare-versions "$(cat media/workstation)" ge 0.1.0~dev6; then
+    mapfile -t extras < "$project/live/workstation/packages.txt"
+fi
 apt-get --simulate --no-install-recommends --no-remove install "${requested[@]}" > plan
 mapfile -t packages < <(awk '/^Inst / {print $2}' plan)
 for package in fancylinux-{desktop,harness,sdk,model,devtools} libvulkan1 mesa-vulkan-drivers \
                linux-firmware-nvidia-graphics git git-lfs gh python3 build-essential \
-               docker.io docker-compose-v2 docker-buildx "${obs[@]}"; do
+               docker.io docker-compose-v2 docker-buildx "${obs[@]}" "${extras[@]}"; do
     if ! grep -E "^Inst $package(:amd64)? " plan; then
         [[ $(dpkg-query --admindir="$work/base/var/lib/dpkg" -W -f='${Status}' "$package") == "install ok installed" ]] ||
             { echo "Missing from the install plan: $package" >&2; exit 1; }
@@ -76,6 +80,12 @@ if (( ${#obs[@]} )); then
         test -s "root/usr/lib/x86_64-linux-gnu/obs-plugins/$module.so"
         test -s "root/usr/share/obs/obs-plugins/$module/locale/en-US.ini"
     done
+fi
+if (( ${#extras[@]} )); then
+    cmp root/etc/skel/.zshrc "$project/live/workstation/zshrc"
+    cmp root/etc/skel/.config/kitty/kitty.conf "$project/live/workstation/kitty.conf"
+    test -s root/usr/share/konsole/FancyLinuxZsh.profile
+    test -x root/usr/bin/fancy-doctor
 fi
 test -x root/usr/bin/fancy-code
 test -x root/usr/bin/fancy-get-communications

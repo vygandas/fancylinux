@@ -6,7 +6,13 @@ or a daily routine. Harness will use local models and desktop applications
 to do the work, check the result and show what it completed. Everyday tasks
 should keep working with the network disconnected.
 
-**Status · 16 December 2026**
+**Development · dev6**
+
+The [Workstation defaults](docs/workstation.md#workstation-defaults-in-dev6)
+now include Kitty, Zsh, extra OBS plugins and a read-only `fancy-doctor` check.
+Both editions use lighter window effects. A fresh dev6 installation still needs testing.
+
+**Previous builds · 16 December 2026**
 
 Both dev5 installers now preinstall [OBS Studio](docs/obs.md) with
 Stroke Glow Shadow, Advanced Masks and Source Record. The optional

@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
 
-VERSION ?= 0.1.0~dev5
+VERSION ?= 0.1.0~dev6
 SESSION ?=
 # Pass the literal values to the scripts, which validate them before use.
 override VERSION := $(value VERSION)

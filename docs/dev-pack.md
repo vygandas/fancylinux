@@ -8,6 +8,12 @@ Compose v2, Buildx, Git, Git LFS, GitHub CLI, Python 3 and the
 The pack contains the additional packages and upgrades needed to satisfy
 the requested set on the pinned Kubuntu 26.04.1 amd64 base.
 
+For dev6 the [Workstation package list](../live/workstation/packages.txt)
+also supplies Kitty, Zsh, shell plugins and additional OBS plugins. The same
+list drives the offline pack, package dependencies and ISO checks. Archive a
+pre-dev6 `.local/dev-pack` before preparing the new pack. Prepare the OBS and
+Workstation packs together to use matching Ubuntu package versions.
+
 ## Prepare once online
 
 Use a regular Linux amd64 account in the checkout. Start with the
@@ -47,8 +53,8 @@ following commands work without network access. Pick an unused version.
 ```bash
 bash scripts/prepare-dev-pack.sh --check
 bash scripts/build-devtools.sh --check
-make workstation VERSION=0.1.0~dev5
-make smoke-workstation VERSION=0.1.0~dev5
+make workstation VERSION=0.1.0~dev6
+make smoke-workstation VERSION=0.1.0~dev6
 ```
 
 The [media archive builder](../scripts/build-repo.sh) runs the Ubuntu

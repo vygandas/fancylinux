@@ -69,9 +69,9 @@ class Launcher(QObject):
     def index_apps(self):
         # Restrict launches to the system's app menu. Never interpret a search
         # term as a command or parse the Exec field ourselves.
-        icons = {"dolphin": "files", "konsole": "terminal", "kate": "notes",
+        icons = {"dolphin": "files", "konsole": "terminal", "kitty": "terminal", "kate": "notes",
                  "firefox": "browser", "systemsettings": "settings"}
-        aliases = {"dolphin": "files", "konsole": "terminal", "kate": "editor notes",
+        aliases = {"dolphin": "files", "konsole": "terminal", "kitty": "terminal", "kate": "editor notes",
                    "firefox": "browser", "systemsettings": "settings"}
         for directory in ("/usr/share/applications", "/var/lib/snapd/desktop/applications"):
             for path in sorted(Path(directory).glob("*.desktop")):

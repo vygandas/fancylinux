@@ -1,6 +1,8 @@
 """Translate explicit chat commands to one user-approved Wayland portal session."""
 
 import base64
+import configparser
+import os
 import json
 import re
 import signal
@@ -12,7 +14,7 @@ from pathlib import Path
 _APPS = {
     "files": ("/usr/local/bin/dolphin", "Files"),
     "dolphin": ("/usr/local/bin/dolphin", "Files"),
-    "terminal": ("/usr/bin/konsole", "Terminal"),
+    "kitty": ("/usr/bin/kitty", "Terminal"),
     "konsole": ("/usr/bin/konsole", "Terminal"),
     "kate": ("/usr/bin/kate", "Kate"),
     "firefox": ("/usr/bin/firefox", "Firefox"),
@@ -24,9 +26,24 @@ _APPS = {
 }
 
 
+def _terminal():
+    # Keep launch targets fixed even when a user supplies a custom Exec string.
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    settings = configparser.ConfigParser(interpolation=None, strict=False)
+    try:
+        settings.read(config / "kdeglobals", encoding="utf-8")
+        if settings.get("General", "TerminalApplication", fallback="") == "kitty" and Path("/usr/bin/kitty").is_file():
+            return "kitty"
+    except (configparser.Error, UnicodeError):
+        pass
+    return "konsole"
+
+
 def command(text):
     """No coordinate inference. A browser page or a model response cannot request a click."""
     app = re.fullmatch(r"(?:please )?(?:open|launch|start) (?:the )?([a-z ]+)[.!?]?", text.casefold())
+    if app and app[1] == "terminal":
+        return "open", _APPS[_terminal()]
     if app and app[1] in _APPS:
         return "open", _APPS[app[1]]
     if re.fullmatch(r"/look(?: .+)?|(?:what(?:'s| is) on |read )(?:my|the) screen[.!?]?", text, re.I):

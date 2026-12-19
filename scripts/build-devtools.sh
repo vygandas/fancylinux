@@ -102,6 +102,8 @@ mkdir "$HOME"
 [[ $(node --version) == v24.24.0 && $(pnpm --version) == 10.33.0 && $(yarn --version) == 1.22.22 ]]
 npm --version
 OPENCODE_DISABLE_AUTOUPDATE=1 OPENCODE_DISABLE_MODELS_FETCH=1 root/usr/bin/opencode --version | grep -Fx 1.19.6
+bash "$project/scripts/stage-workstation.sh" "$work/root"
+extras=$(paste -sd, "$project/live/workstation/packages.txt")
 cd root
 mkdir DEBIAN
 find etc -type f -printf '/%p\n' | sort > DEBIAN/conffiles
@@ -114,8 +116,8 @@ Section: devel
 Priority: optional
 Maintainer: FancyLinux Developers <developers@fancylinux.invalid>
 Installed-Size: $(du -ks --apparent-size . | cut -f1)
-Depends: fancylinux-harness (>= $version), git, git-lfs, gh, python3, build-essential, docker.io, docker-compose-v2, docker-buildx, konsole, curl
-Description: FancyLinux local OpenCode, llama-server and Node 24 development tools
+Depends: fancylinux-harness (>= $version), git, git-lfs, gh, python3, build-essential, docker.io, docker-compose-v2, docker-buildx, konsole, curl, $extras
+Description: FancyLinux workstation terminal, OBS extensions and development tools
 EOF
 dest="$output/fancylinux-devtools_${version}_amd64.deb"
 dpkg-deb --root-owner-group -Zzstd -z5 --build . "$work/devtools.deb"
