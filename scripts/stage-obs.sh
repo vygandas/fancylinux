@@ -39,3 +39,4 @@ install -Dm644 "$work/source-record/data/manifest.json" "$data/manifest.json"
 install -Dm644 -t "$data/locale" "$work"/source-record/data/locale/*.ini
 install -Dm644 "$cache/LICENSE-Source-Record" "$1/usr/share/doc/fancylinux-obs/copyright"
 install -Dm644 "$project/live/obs-studio.json" "$1/usr/share/fancylinux/obs-studio.json"
+install -Dm644 "$project/live/obs-projects.lua" "$1/usr/share/fancylinux/obs-projects.lua"

@@ -17,17 +17,38 @@ The live USB keeps these packages in its signed archive until installation.
    **1920 × 1080** and **30 fps**. Allow a couple of seconds for startup.
    If the PipeWire beta camera dialog has empty format and frame rate
    lists, switch the camera to V4L2. Keep PipeWire for screen sharing.
-3. Check the recording folder in **Settings → Output** and each source's
-   **Filters → Source Record** settings. Select the microphone and audio
-   tracks you want. The sample leaves hardware, permissions and audio
-   routing up to you.
-4. Choose **Start Recording**, then **Stop Recording**. In addition to
-   the normal composite, look for `Desktop-*.mkv` and `Camera-*.mkv`.
-   Each Source Record filter runs on its own input, before the two are
-   composited. The sample uses x264. Allow for three simultaneous encodes.
+3. Choose the parent **Recording Path** in **Settings → Output**. Select
+   the microphone and audio tracks you want. The sample leaves hardware,
+   permissions and audio routing up to you.
+4. Choose **Start Recording**, then **Stop Recording**. The dev6 sample
+   creates one folder per take. Wait for recording to stop before exiting OBS.
 5. For rounded corners or a shadow, add **Advanced Masks** or **Shadow**
    under **Filters → Effect Filters**. To keep the camera file clean,
    apply the effects to a group around the camera in the composite.
+
+## Recording projects
+
+The [OBS script](../live/obs-projects.lua) uses the local start time once for
+all three outputs. For example, with a video folder and MP4 main recording,
+a take produces the following files.
+
+```text
+~/Videos/2026-12-19_14-30-05/
+    composition-2026-12-19_14-30-05.mp4
+    desktop-2026-12-19_14-30-05.mkv
+    webcam-2026-12-19_14-30-05.mkv
+```
+
+If the folder exists, the script adds `-2`, `-3` and so on to the shared
+timestamp. It keeps the chosen codecs and extensions. Open the take folder
+in a terminal to start an editing session there with Codex or Claude.
+
+For an existing scene collection, use **Tools → Scripts** to add
+`/usr/share/fancylinux/obs-projects.lua` once. Keep the two Source Record
+filter names **Source Record - Clean Webcam** and **Source Record - Clean Desktop**
+and use **Recording** mode. The script overrides their paths for the take,
+then restores their settings. It supports Simple and standard Advanced
+recording. Disable automatic file splitting to keep exactly three files.
 
 ## Package sources and updates
 
@@ -42,8 +63,8 @@ For an older installed preview, build from a [prepared checkout](packages.md)
 and install the package once with Ubuntu sources available.
 
 ```bash
-make packages VERSION=0.1.0~dev5
-sudo apt install --no-install-recommends --no-remove ./.local/packages/fancylinux-obs_0.1.0~dev5_amd64.deb
+make packages VERSION=0.1.0~dev6
+sudo apt install --no-install-recommends --no-remove ./.local/packages/fancylinux-obs_0.1.0~dev6_amd64.deb
 ```
 
 Ubuntu supplies subsequent OBS and distro plugin updates. The dev5

@@ -51,10 +51,10 @@ assert [s["id"] for s in collection["sources"]] == ["pipewire-screen-capture-sou
 for source, color in [(desktop, 0xff0000ff), (camera, 0xffff0000)]:
     source.update(id="color_source", versioned_id="color_source_v3",
                   settings={"width": 320, "height": 180, "color": color})
-collection["modules"] = {"output-timer": {
+collection["modules"]["output-timer"] = {
     "recordTimerHours": 0, "recordTimerMinutes": 0, "recordTimerSeconds": 4,
     "autoStartRecordTimer": True,
-}}
+}
 Path(sys.argv[2]).write_text(json.dumps(collection))
 PY
 
@@ -75,18 +75,23 @@ for plugin in 'Source Record' 'Advanced Masks' 'Stroke Glow Shadow'; do
 done
 python3 - <<'PY'
 from pathlib import Path
+import re
 import subprocess
 
-def frame(pattern):
-    path, = Path("Videos").glob(pattern)
+project, = Path("Videos").iterdir()
+assert project.is_dir() and re.fullmatch(r"\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}", project.name)
+assert len(list(project.iterdir())) == 3
+
+def frame(role):
+    path = project / f"{role}-{project.name}.mkv"
     return subprocess.check_output([
         "ffmpeg", "-v", "error", "-ss", "2", "-i", path, "-frames:v", "1",
         "-vf", "scale=32:18", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"
     ])
 
-desktop = frame("Desktop-*.mkv")
-camera = frame("Camera-*.mkv")
-combined = frame("[0-9]*.mkv")
+desktop = frame("desktop")
+camera = frame("webcam")
+combined = frame("composition")
 assert len(desktop) == len(camera) == len(combined) == 32 * 18 * 3
 assert min(desktop[0::3]) > 220 and max(desktop[2::3]) < 30
 assert min(camera[2::3]) > 220 and max(camera[0::3]) < 30

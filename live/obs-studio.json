@@ -2,6 +2,9 @@
     "name": "FancyLinux Studio",
     "current_scene": "Desktop and camera",
     "current_program_scene": "Desktop and camera",
+    "modules": {
+        "scripts-tool": [{"path": "/usr/share/fancylinux/obs-projects.lua", "settings": {}}]
+    },
     "scene_order": [{"name": "Desktop and camera"}],
     "sources": [
         {
@@ -10,11 +13,11 @@
             "settings": {},
             "filters": [
                 {
-                    "name": "Record clean desktop",
+                    "name": "Source Record - Clean Desktop",
                     "id": "source_record_filter",
                     "settings": {
                         "record_mode": 3,
-                        "filename_formatting": "Desktop-%CCYY-%MM-%DD_%hh-%mm-%ss",
+                        "filename_formatting": "desktop-%CCYY-%MM-%DD_%hh-%mm-%ss",
                         "rec_format": "mkv",
                         "encoder": "x264"
                     }
@@ -27,11 +30,11 @@
             "settings": {},
             "filters": [
                 {
-                    "name": "Record camera",
+                    "name": "Source Record - Clean Webcam",
                     "id": "source_record_filter",
                     "settings": {
                         "record_mode": 3,
-                        "filename_formatting": "Camera-%CCYY-%MM-%DD_%hh-%mm-%ss",
+                        "filename_formatting": "webcam-%CCYY-%MM-%DD_%hh-%mm-%ss",
                         "rec_format": "mkv",
                         "encoder": "x264"
                     }

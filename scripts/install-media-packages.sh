@@ -40,6 +40,7 @@ for module in advanced-masks stroke-glow-shadow source-record linux-pipewire lin
     test -s "/usr/lib/x86_64-linux-gnu/obs-plugins/$module.so"
 done
 test -s /usr/share/fancylinux/obs-studio.json
+test -s /usr/share/fancylinux/obs-projects.lua
 test -s /usr/share/fancylinux/assistant/model.gguf
 if [[ -f $root/workstation ]]; then
     test -x /usr/bin/kitty

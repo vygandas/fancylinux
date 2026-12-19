@@ -82,6 +82,7 @@ if (( ${#obs[@]} )); then
     done
 fi
 if (( ${#extras[@]} )); then
+    test -s root/usr/share/fancylinux/obs-projects.lua
     cmp root/etc/skel/.zshrc "$project/live/workstation/zshrc"
     cmp root/etc/skel/.config/kitty/kitty.conf "$project/live/workstation/kitty.conf"
     test -s root/usr/share/konsole/FancyLinuxZsh.profile
