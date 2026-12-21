@@ -2,25 +2,23 @@
 
 The installed preview uses Kubuntu 26.04 LTS (amd64) as its base. Ubuntu
 continues to supply the kernel, drivers, desktop libraries and security updates.
-`make packages` builds the first five packages below. The dev7 installer
-adds the ArtCraft metapackage during media assembly. [Workstation](workstation.md)
-adds a seventh FancyLinux package for developer tools.
+`make packages` builds the first five packages below. [Workstation](workstation.md)
+adds a sixth FancyLinux package for developer tools.
 
 | Package | Contents | Version policy |
 | --- | --- | --- |
-| `fancylinux-desktop` | Plasma theme, first-login defaults, launcher, notes, Updates and snapshot tool | Preview version |
+| `fancylinux-desktop` | Plasma theme, first-login defaults, launcher, notes, Updates, snapshot tool and [ArtCraft setup](artcraft.md) | Preview version |
 | `fancylinux-harness` | Chat, agents, desktop tools, routines and CPU/Vulkan runners | Preview version |
 | `fancylinux-sdk` | Pinned Deep Agents Python dependencies for CPython 3.14 | Separate version for the locked wheel set |
 | `fancylinux-model` | Qwen3 0.6B Q8_0 and license | Separate version for model weights |
 | `fancylinux-obs` | [Source Record and example scene](obs.md), with dependencies on Ubuntu's OBS Studio, obs-plugins, Stroke Glow Shadow and Advanced Masks | Preview version |
-| `fancylinux-artcraft` | [ArtCraft Studio, Launcher and all 17 Craft apps](artcraft.md) as dependencies, the package manifest and Studio notices | Separate catalog version |
 | `fancylinux-devtools` | Local OpenCode launcher, model servers, Node and package managers, with dependencies on Git and Docker | Workstation preview version |
 
 [Calamares](../scripts/install-media-packages.sh) requests
-`fancylinux-harness`, `fancylinux-obs` and `fancylinux-artcraft` on both
-editions. Harness brings in the desktop, SDK and model. The live desktop
-uses those four packages while OBS, ArtCraft and the Workstation tools
-stay in the signed archive until installation. User settings remain
+`fancylinux-harness`, `fancylinux-obs` and Ubuntu’s `libwebkit2gtk-4.1-0`
+on both editions. Harness brings in the desktop, SDK and model. The live
+desktop uses those four packages. OBS, WebKitGTK and the Workstation
+tools stay in the signed archive until installation. User settings remain
 outside package ownership.
 
 ## What goes on the ISO
@@ -31,16 +29,15 @@ under `/fancylinux/` on the ISO.
 | Directory | Contents |
 | --- | --- |
 | `pool/main/` | The five core packages and, on Workstation, `fancylinux-devtools` |
-| `pool/ubuntu/` | [Ubuntu dependencies](dev-pack.md) for OBS, ArtCraft and the selected edition |
-| `pool/artcraft/` | The 19 pinned upstream packages and `fancylinux-artcraft` |
+| `pool/ubuntu/` | [Ubuntu dependencies](dev-pack.md) for OBS, WebKitGTK and the selected edition |
 
-The [ArtCraft staging script](../scripts/prepare-artcraft.sh) checks each
-package's name, version, architecture, size and SHA-256 against the
-[lock file](../scripts/artcraft.lock). The metapackage requires at least
-those versions. Calamares checks the exact versions from the ISO during
-installation. The manifest and Studio license notices are installed under
-`/usr/share/doc/fancylinux-artcraft/`. Bump the metapackage version when
-changing its contents.
+In dev8, `fancylinux-desktop` provides the **Install ArtCraft** menu
+entry, `fancy-install-artcraft`, the [19 package names](../live/artcraft/packages.txt)
+and the [scoped APT source](../live/artcraft/artcraft.sources) with its
+signing key. The installer tries to fetch the apps from the official
+signed repository over HTTPS. If the download is deferred, users can
+[run setup later](artcraft.md#install-the-apps). No ArtCraft application
+binaries are distributed on the ISO or in the update archive.
 
 `make repo` and `make workstation-repo` create [offline update archives](offline-updates.md)
 from `pool/main/` packages. They leave the ArtCraft suite and Ubuntu
@@ -59,14 +56,14 @@ ISO and ArtCraft downloads.
 ```bash
 make prepare
 build=$(mktemp -d)
-bash scripts/build-packages.sh "$build/debs" 0.1.0~dev7
+bash scripts/build-packages.sh "$build/debs" 0.1.0~dev8
 bash scripts/build-repo.sh "$build/debs" "$build/repository"
 ```
 
 Choose a new archive output directory for each build. Keep the existing
 `debs` directory to include older versions in the next archive. The builder
 refuses to overwrite a package if its bytes changed at the same version. For
-example, after editing Harness, build `0.1.0~dev8`. When changing the SDK or
+example, after editing Harness, build `0.1.0~dev9`. When changing the SDK or
 model, bump its package version and matching Harness dependency in
 [scripts/build-packages.sh](../scripts/build-packages.sh) as well.
 
@@ -79,7 +76,7 @@ enables a source or changes system trust.
 ## Verify the install and update path
 
 To test installation and upgrades, prepare all Desktop inputs online.
-If you have already prepared a dev7 Desktop or Workstation ISO, run just
+If you have already prepared a dev8 Desktop or Workstation ISO, run just
 the final command offline.
 
 ```bash
@@ -101,11 +98,14 @@ Harness. It checks installed file digests, preservation of a user setting
 and rejection of a wrong signer, a changed package and a changed `InRelease`.
 
 Both ISO builds also run [the ArtCraft test](../tests/smoke-artcraft.sh)
-on the archive extracted from the finished image. It simulates the
-combined APT request for that edition and verifies all 19 app versions,
-checksums, executables and desktop entries without launching the apps.
-Use a [disposable VM](self-hosting.md#test-installation-and-first-boot)
-for actual installation, login and application checks.
+on the archive extracted from the finished image. It checks the offline
+install plan, WebKitGTK runtime and setup files and rejects bundled
+ArtCraft applications. GitHub Actions sets `FANCY_CHECK_ARTCRAFT_FEED=1`
+to verify that APT can also resolve all 19 applications from the signed
+online feed. This test simulates installation. Use a
+[disposable VM](self-hosting.md#test-installation-and-first-boot) to
+test installation and login. Test downloading and launching ArtCraft
+separately on a connected installation.
 
 ## Keep media signing separate from release signing
 
@@ -143,7 +143,9 @@ atomically. Refresh the metadata before its 14-day expiry. Keep old package
 files available for clients with cached metadata. Before sharing an ISO
 or uploading a workflow artifact, review licensing, source availability
 and redistribution terms for all bundled components, including
-[ArtCraft](artcraft.md#updates-and-redistribution), [OBS plugins](obs.md) and model weights.
+[OBS plugins](obs.md) and model weights. If you include additional
+applications such as [ArtCraft](artcraft.md#updates-and-redistribution)
+in a custom build, review their licenses separately.
 
 A possible future `/etc/apt/sources.list.d/fancylinux.sources` would look
 like this. The domain and key are placeholders until release provisioning

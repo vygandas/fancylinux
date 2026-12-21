@@ -2,10 +2,11 @@
 
 [FancyLinux](../README.md) · [Build on FancyLinux](self-hosting.md) · [Recovery](recovery.md)
 
-The [dev7 installer](../scripts/build-installer.sh) builds a KDE Plasma
-desktop, adds local model tools and stages [OBS](obs.md) and
-[ArtCraft](artcraft.md) for offline installation. The [Workstation
-edition](workstation.md) also includes development tools.
+The [dev8 installer](../scripts/build-installer.sh) builds a KDE Plasma
+desktop, adds local model tools and stages [OBS](obs.md) and WebKitGTK for
+offline installation. [Workstation](workstation.md) also includes developer
+tools. Both editions provide [ArtCraft setup](artcraft.md) to fetch the
+creative apps from the official signed APT repository when online.
 The earlier [live ISO](live-test.md#rebuild-on-a-fresh-checkout) and
 [persistent VM](installed-vm.md) share the same [desktop sources](../scripts/stage-desktop.sh).
 Keep home directories, credentials and VM state out of release images.
@@ -30,8 +31,9 @@ or test GPU access inside a Linux VM.
 
 1. Keep desktop defaults, artwork, assistant code and build scripts in Git.
    Start with Plasma configuration and use Qt 6 and QML for custom UI.
-2. Run `make test` as a regular Linux user. The [ArtCraft tests](../tests/test_artcraft.py)
-   use tiny synthetic packages. Run `make prepare` once online to cache the
+2. Run `make test` as a regular Linux user, including the
+   [ArtCraft checks](../tests/test_artcraft.py).
+   Run `make prepare` once online to cache the
    starter model, runners, SDK and OBS Source Record filter. Use `make packages`
    for the five [core packages](packages.md) or `make repo` for a signed test
    archive. Full installer builds require the additional steps below.
@@ -99,7 +101,7 @@ paths, compositor behavior and shortcuts.
 ## From packages to USB
 
 Use a fresh version and a clean checkout. Review the [ArtCraft catalog](artcraft.md#check-before-every-iso-and-update-release)
-and [locked packages](../scripts/artcraft.lock) before updating the image.
+and [package list](../live/artcraft/packages.txt) before updating the image.
 The [build guide](self-hosting.md#make-the-installer) includes the prerequisites,
 disk budget and exact verification commands.
 
@@ -108,7 +110,7 @@ disk budget and exact verification commands.
    For Workstation, run `make prepare-workstation`, which includes those steps.
 2. Disconnect the network and run `make installer` for Desktop or
    `make workstation` for Workstation. Both check the hybrid boot layout
-   and [ArtCraft installation plan](../tests/smoke-artcraft.sh). Verify
+   and [ArtCraft setup files](../tests/smoke-artcraft.sh). Verify
    the ISO checksum in `.local/iso/`. Record the edition, commit, version,
    digest and exact package inputs.
 3. For Desktop run `bash tests/smoke-packages.sh` to check package installs
@@ -116,17 +118,33 @@ disk budget and exact verification commands.
    ISO and its developer binaries.
 4. Use [`make preview` and `make boot`](self-hosting.md#test-installation-and-first-boot)
    to install in a new offline VM. Pass the ISO version to `make preview`.
-   Check the installed app versions, launchers and project files after reboot.
+   Verify the offline tools and **Install ArtCraft** menu entry after reboot.
+   Test the [online ArtCraft download](artcraft.md#install-the-apps) separately.
    Record any features that need a network connection or sign-in.
 5. Before [writing a USB](boot-usb.md), back up the test PC and check the
    [recovery plan](recovery.md). Check display, input and storage in the
    live desktop. Verify GPU acceleration on the installed system.
 
-Keep Ubuntu's normal update sources enabled. `make repo` and
+## Publishing a preview
+
+1. Build both editions in [GitHub Actions](self-hosting.md#build-with-github-actions).
+   Confirm that the artifacts contain the expected edition and version.
+   Each artifact contains a `.pyz` application, a `.sha256` file with hashes
+   for the application and final ISO, and a `-sources.tsv` package source list.
+2. Check the [redistribution terms](packages.md#future-release-channel).
+   Keep ArtCraft vendor packages off the release media. Include the
+   [catalog check](artcraft.md#check-before-every-iso-and-update-release)
+   in the review.
+3. Review the [draft prerelease](https://github.com/vygandas/fancylinux/releases).
+   Confirm its tag, commit and assets. Add release notes with the changes,
+   edition choices, download instructions, SHA-256 values, test results and
+   known limitations. Publish the prerelease when the review is complete.
+4. Download the published files for each edition and [verify them](boot-usb.md#get-an-installer-iso).
+   Confirm the reconstructed ISO matches the release checksum.
+
+Keep Ubuntu’s normal update sources enabled. `make repo` and
 `make workstation-repo` produce [local update archives](offline-updates.md).
-The ArtCraft packages and Ubuntu dependency packs are specific to installer
-media. Keep uploads off until you have checked the
-[redistribution terms](artcraft.md#updates-and-redistribution). A public update service also needs a [persistent release
+A public update service also needs a [persistent release
 key and a trusted APT source](packages.md#future-release-channel).
 
 ## Open decisions

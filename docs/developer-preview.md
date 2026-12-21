@@ -12,17 +12,29 @@ and a GeForce RTX 2070 SUPER.
 
 The hybrid ISO starts a live desktop with an **Install** action. It keeps
 Kubuntu's Calamares installer, account creation and disk selection.
-Both dev7 editions carry five core FancyLinux packages, the
-`fancylinux-artcraft` metapackage, 19 [ArtCraft packages](artcraft.md)
-and the Ubuntu dependencies in a signed archive. Workstation adds
-`fancylinux-devtools`. The live user and live session launcher stay on the media.
-The installed account belongs to the sudo group. Automatic login is off by
-default.
+Both dev8 editions carry five core FancyLinux packages and their Ubuntu
+dependencies in a signed archive. Workstation adds `fancylinux-devtools`.
+The live user and live session launcher stay on the media. The installed
+account belongs to the sudo group. Automatic login is off by default.
 
-**Dev7** adds ArtCraft Studio, Launcher and all 17 Crafting Apps to both
-installers. You can also [add them to an existing installation](artcraft.md#add-the-suite-to-an-older-installation).
-The apps are available after installation. Studio generation may need a
-network connection, an account and credits.
+**Dev8** provides [Desktop and Workstation downloads](https://github.com/vygandas/fancylinux/releases/tag/v0.1.0-dev8).
+Use [Python 3 to prepare the ISO](boot-usb.md#get-an-installer-iso) on
+Linux, macOS or Windows. The desktop, Qwen3, OBS and Workstation tools
+install offline. A fresh dev8 install and Secure Boot still need testing.
+
+[ArtCraft setup](artcraft.md) tries to download Studio, Launcher and all
+17 Crafting Apps from the official signed APT repository during installation.
+The ISO includes the helper and WebKitGTK runtime. If the download is
+deferred, connect after booting from disk and choose **Install ArtCraft**
+or run `sudo fancy-install-artcraft`. Generation in Studio may require an
+account, an internet connection and credits. You can also
+[add the suite to an older installation](artcraft.md#add-the-suite-to-an-older-installation).
+
+## Earlier images
+
+**Dev7** carried all 19 ArtCraft packages in the signed archive on the
+USB. The [dev7 checks](#dev7-checks-on-21-december-2026) apply to those
+specific builds.
 
 **Dev6** introduced [Workstation terminal defaults](workstation.md#workstation-defaults-in-dev6),
 extra OBS plugins and a [new recording layout](obs.md#recording-projects).
@@ -79,13 +91,14 @@ install and upgrade tests. Workstation verified its 123-package offline
 install plan and ran the developer tools.
 
 A local Workstation build from [bccf649](https://github.com/vygandas/fancylinux/commit/bccf6494afd7f97fc674aa436a0aec2b9d816ecd)
-produced a 9,015,721,984-byte ISO. The [ArtCraft check](../tests/smoke-artcraft.sh)
+produced a 9,015,721,984-byte ISO. The
+[dev7 ArtCraft check](https://github.com/vygandas/fancylinux/blob/bccf6494afd7f97fc674aa436a0aec2b9d816ecd/tests/smoke-artcraft.sh)
 verified each pinned release, its executables and its desktop entry.
 QEMU with OVMF reached the FancyLinux GRUB menu with
 this ISO attached as a read-only USB drive and no network or other disks.
 
-A fresh dev7 installation, launching the editors and Secure Boot still need
-testing. Use the checksum supplied with your own build.
+These checks did not cover a fresh installation, launching the editors
+or Secure Boot. Use the checksum supplied with your own build.
 
 ## What we verified on 16 December 2026
 
@@ -114,11 +127,12 @@ Sustained GPU performance under a creative workload still needs separate testing
 
 ## Test in VirtualBox first
 
-From the repository root on Windows, with the ISO and the matching
-`.iso.sha256` file under `.local/iso/`, run the following in PowerShell.
+For a [local build](self-hosting.md#make-the-installer), place the ISO
+and matching `.iso.sha256` file under `.local/iso/`. From the repository
+root on Windows, run the following in PowerShell.
 
 ```powershell
-$guest = .\scripts\start-installer.ps1 -Name FancyLinux-Installer-check -Iso 'FancyLinux-0.1.0~dev7.iso'
+$guest = .\scripts\start-installer.ps1 -Name FancyLinux-Installer-check -Iso 'FancyLinux-0.1.0~dev8.iso'
 $guest
 ```
 
@@ -151,8 +165,9 @@ For Btrfs expect `/@` and `/@home`. Check [snapshot creation and recovery](recov
 in a disposable guest before depending on it. A snapshot on this disk cannot
 recover from a failed SSD. Keep an independent backup.
 
-- **ArtCraft** users can [check all 19 installed versions](artcraft.md#add-the-suite-to-an-older-installation).
-  Try creating a project in PhotoCraft, saving it and reopening it offline.
+- **ArtCraft** users can [check all 19 installed versions](artcraft.md#check-the-installed-versions)
+  after online setup. Try creating a project in PhotoCraft, saving it
+  and reopening it offline.
 - **Workstation** users can run `fancy-code --check` for one offline reply
   in a temporary project. Use `fancy-code` in a checkout to start a local
   session. The [workstation guide](workstation.md) lists the tool checks.

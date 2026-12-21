@@ -6,10 +6,12 @@
 
 1. [Choose Desktop or Workstation](../README.md#choose-an-edition).
    Both installers let you explore the same live KDE Plasma desktop.
-2. [Get an ISO, verify it and boot from USB](boot-usb.md), or practice in
+2. Download the `.pyz` and `.sha256` files for one edition from [GitHub Releases](https://github.com/vygandas/fancylinux/releases)
+   and [prepare and verify the ISO](boot-usb.md#get-an-installer-iso).
+3. [Boot from USB](boot-usb.md#write-the-usb-stick) or practice in
    [QEMU on Linux](self-hosting.md#test-installation-and-first-boot) or
    [VirtualBox on Windows](developer-preview.md#test-in-virtualbox-first).
-3. [Check your installation](developer-preview.md#first-boot-and-updates)
+4. [Check your installation](developer-preview.md#first-boot-and-updates)
    and see [which preview builds have been tested](developer-preview.md).
 
 ## Develop and test
@@ -24,14 +26,17 @@
 
 | I want to… | Start here |
 | --- | --- |
-| Find an app for editing, design, animation, 3D or office work | [ArtCraft catalog and packaging](artcraft.md) |
+| Find an app for editing, design, animation, 3D or office work | [ArtCraft setup and app catalog](artcraft.md) |
 | Save separate desktop and webcam recordings | [OBS scene setup and recording folders](obs.md) |
 | Edit a thumbnail, remove a background or upscale an image | [Local image tools and ComfyUI](image-studio.md) |
 | Clean up a microphone track or generate music | [Audio tools and ACE-Step](audio-studio.md) |
 | Dictate into the focused app | [Voice typing on Plasma Wayland](dictation.md) |
 
-The dev7 installers include OBS and ArtCraft. The local image, audio and
-dictation setups download their models separately after installation.
+Both dev8 editions install OBS from the USB. Online installation also
+downloads all 19 ArtCraft apps from the official signed APT repository.
+If you installed offline, connect and choose **Install ArtCraft** or run
+`sudo fancy-install-artcraft`. The local image, audio and dictation tools
+download their models separately.
 
 ## Customize and maintain the desktop
 

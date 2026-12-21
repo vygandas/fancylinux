@@ -2,7 +2,10 @@
 
 [Overview](../README.md) · [GitHub Actions](#build-with-github-actions) · [Boot from USB](boot-usb.md) · [Make targets](../Makefile)
 
-Use FancyLinux or Kubuntu 26.04 on an amd64 machine. To build just the
+To prepare a published ISO on Linux, macOS or Windows, use the
+[release downloads](boot-usb.md#get-an-installer-iso) with Python 3.
+
+To build from source, use FancyLinux or Kubuntu 26.04 on amd64. For the
 installer, [set up the checkout](#set-up-the-checkout) and skip straight
 to [Make the installer](#make-the-installer). The build uses versioned files
 from this checkout and verified inputs. It leaves your installed desktop,
@@ -42,7 +45,7 @@ Edit `live/`, `artwork/` or the staging scripts, then run these commands
 from the project root.
 
 ```bash
-export VERSION=0.1.0~dev7
+export VERSION=0.1.0~dev8
 make test
 make prepare
 make packages
@@ -61,10 +64,11 @@ versions in [build-packages.sh](../scripts/build-packages.sh).
 `make repo` builds and indexes the five packages, so you can skip the
 separate `make packages` step. It creates `.local/repo-$VERSION/` with a
 disposable signing key and metadata that expires in 14 days. This is a
-[local update archive](offline-updates.md). The installer stages ArtCraft
-and its Ubuntu dependencies separately when building the ISO.
+[local update archive](offline-updates.md). Both installers include
+[ArtCraft setup](artcraft.md). The apps come from the vendor’s signed APT
+repository when the target computer is online.
 
-Use a higher version such as `0.1.0~dev8` for the next change.
+Use a higher version such as `0.1.0~dev9` for the next change.
 Package builds reject changed content under an existing filename, and archive
 and ISO builds require fresh destinations. Keep the Git commit, version and
 SHA-256 digest together in your test notes.
@@ -79,20 +83,22 @@ for offline package checks. Existing files are verified again. If a check
 fails, move the failed file aside and try again.
 
 Choose **one** edition below. Run the preparation commands while online.
-Both editions cache [OBS Studio](obs.md) and [ArtCraft](artcraft.md).
-The 19 pinned ArtCraft packages total about 2.1 GiB in downloads and
-4.4 GiB installed, plus [Ubuntu dependencies](dev-pack.md). Keep
-`.local/` and your user cache together for the offline build and checks.
+Both editions cache [OBS Studio](obs.md), local model tools and their
+[Ubuntu dependencies](dev-pack.md). `make prepare-artcraft` caches only
+Ubuntu’s WebKitGTK runtime and its dependencies. The ArtCraft applications
+stay off the ISO. Keep `.local/` and your user cache together for the
+offline build and checks.
 
-After preparation you can disconnect the network. The installer places
-OBS and ArtCraft on the target disk. The live desktop runs without them.
-Some ArtCraft Studio features may require a connection, an account and
-credits after installation.
+After preparation you can disconnect the network. The USB provides OBS
+and, on Workstation, the developer tools for installation to disk.
+The ISO contains an [ArtCraft installer](artcraft.md). An online install
+downloads all 19 apps automatically. After an offline install, connect
+and choose **Install ArtCraft** or run `sudo fancy-install-artcraft`.
 
 ### Desktop
 
 ```bash
-export VERSION=0.1.0~dev7
+export VERSION=0.1.0~dev8
 make prepare-base
 make prepare prepare-obs prepare-artcraft
 make installer
@@ -106,7 +112,7 @@ after you have cached the base. It also prepares the [Ubuntu developer
 packages](dev-pack.md) and pinned [Workstation tools](workstation.md).
 
 ```bash
-export VERSION=0.1.0~dev7
+export VERSION=0.1.0~dev8
 make prepare-base
 make prepare-workstation
 make workstation
@@ -118,14 +124,12 @@ Both editions write `.local/iso/FancyLinux-$VERSION.iso` and its matching
 `.iso.sha256`. Pick a fresh version if that output already exists. Keep both
 files for the [VM test](#test-installation-and-first-boot) or follow the
 [USB guide](boot-usb.md). Use a stick larger than the ISO. Plan on 16 GB
-for dev7. For [local Workstation updates](offline-updates.md) use
+for dev8. For [local Workstation updates](offline-updates.md) use
 `make workstation-repo` with a higher version.
 
 The [builder](../scripts/build-installer.sh) checks the base digest again,
 builds its own packages and signed media archive from this checkout, then
-checks the rebuilt ISO. It runs the [ArtCraft check](../tests/smoke-artcraft.sh)
-on the extracted archive to verify the offline installation plan, package
-digests, executables and desktop entries. Neither build target requires
+checks the rebuilt ISO. Neither build target requires
 `make repo`, host filesystem mounts or writes to a USB stick.
 The output checksum detects corruption. Authenticate it separately
 before distributing the image.
@@ -136,24 +140,27 @@ Pull requests and pushes to `main` run [CI](../.github/workflows/ci.yml)
 without downloading an operating system or a model. Full ISO builds are manual.
 
 1. With repository write access, open [Actions → Installer images](https://github.com/vygandas/fancylinux/actions/workflows/images.yml)
-   and select **Run workflow**. Choose a trusted branch and either
-   `desktop` or `workstation`. Run the workflow twice to test both editions.
-2. **Leave uploads off** until you have confirmed redistribution rights
-   for all bundled software, including [ArtCraft](artcraft.md#updates-and-redistribution).
-   Each uploaded ISO uses several GB of [artifact storage](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
-   and expires after one day.
-3. Check the commit and SHA-256 in the successful run summary. If you enabled
-   uploads, download `FancyLinux-<edition>-<commit>`, extract the ZIP and
-   [check its contents](boot-usb.md#verify-the-iso) before booting.
-   For the VM launchers, put the extracted ISO and checksum together in
-   `.local/iso/` in your checkout.
+   and select **Run workflow**. Choose a trusted branch and build Desktop,
+   Workstation or both editions.
+2. Each successful build uploads an artifact containing the edition’s
+   `.pyz`, `.sha256` and `-sources.tsv` files. Check the commit, edition
+   and results on the run page. The artifacts expire after one day.
+   To test a build, download its ZIP under **Artifacts**, extract it and
+   [verify the files](boot-usb.md#get-an-installer-iso) using that build’s
+   checksums.
+3. To stage a prerelease, select **both** editions on `main` and enable
+   the draft option before starting the workflow. After both builds pass,
+   [review the draft and publish the release](development.md#publishing-a-preview).
+   For published downloads, use [GitHub Releases](https://github.com/vygandas/fancylinux/releases).
 
 The [workflow](../.github/workflows/images.yml) builds on a fresh amd64
 runner. The builder checks BIOS and UEFI boot entries, the hybrid partition
 layout, the custom filesystem layer and the signed package archive.
 Desktop also exercises package installation and upgrades in a temporary
 directory. Workstation checks the ISO's offline installation plan and
-packaged tools. Test an actual boot and installation separately.
+packaged tools. Both builds check the ArtCraft feed and compare the ISO
+recreated by the `.pyz` with the original byte for byte. Test an actual
+boot and installation separately.
 
 ## Test installation and first boot
 
@@ -166,7 +173,7 @@ account lacks access to `/dev/kvm`.
 
 ```bash
 sudo apt install qemu-system-x86 qemu-system-gui ovmf
-make preview VERSION=0.1.0~dev7
+make preview VERSION=0.1.0~dev8
 ```
 
 1. Copy the `make boot SESSION=…` command printed in the terminal.
@@ -179,10 +186,13 @@ make preview VERSION=0.1.0~dev7
    window exits. Run the exact `make boot SESSION=…` command you saved.
    This starts the same disk without installation media.
 4. Log in and run `dpkg-query -W 'fancylinux-*'`. Check for
-   `fancylinux-artcraft` and `fancylinux-obs` in both editions and
-   `fancylinux-devtools` on Workstation. Open OBS and a few [ArtCraft
-   apps](artcraft.md). Save a test project and check it reopens after a
-   reboot. Test with a new account too.
+   `fancylinux-obs` in both editions and `fancylinux-devtools` on Workstation.
+   Open OBS and check that a test scene survives a reboot. On Workstation,
+   try `fancy-code --check`. Test with a new account too.
+5. The offline guest should show **Install ArtCraft** in its application
+   menu. Run `command -v fancy-install-artcraft` to check the helper is
+   present. Test [online setup](artcraft.md) separately on a connected
+   machine.
 
 Each `make preview` creates a separate private folder under `.local/previews/`.
 The sparse disk grows with use, up to 64 GiB. Shut down the guest before

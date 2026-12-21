@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/vygandas/fancylinux/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vygandas/fancylinux/actions/workflows/ci.yml)
 
-**Developer Preview · Kubuntu 26.04 LTS · KDE Plasma · amd64**
+**Developer Preview 8 · Kubuntu 26.04 LTS · KDE Plasma · amd64**
 
 FancyLinux is a desktop for trying ideas quickly. Build a prototype, ask
 a local LLM agent why a test failed, then record your screen in OBS and
@@ -10,7 +10,7 @@ cut a demo in FilmCraft. The custom Plasma desktop pairs illustrated wallpapers
 with a floating dock and a keyboard launcher. Press **Super + Space** to
 find an app.
 
-**[Boot from USB](docs/boot-usb.md)** · **[Build an ISO](docs/self-hosting.md)** · **[Explore the docs](docs/README.md)** · **[Contribute](CONTRIBUTING.md)**
+**[Download dev8](https://github.com/vygandas/fancylinux/releases/tag/v0.1.0-dev8)** · **[Boot from USB](docs/boot-usb.md)** · **[Build an ISO](docs/self-hosting.md)** · **[Explore the docs](docs/README.md)** · **[Contribute](CONTRIBUTING.md)**
 
 ![Dolphin in the FancyLinux Dusk theme, with a floating dock and the Sunset lake wallpaper](docs/images/dusk-files.png)
 
@@ -18,24 +18,33 @@ find an app.
 
 | Edition | What you get after installation |
 | --- | --- |
-| **Desktop** | Plasma, [OBS Studio](docs/obs.md) with three recording plugins, the [ArtCraft suite](docs/artcraft.md) and a local Qwen3 model. |
+| **Desktop** | Plasma, [OBS Studio](docs/obs.md) with three recording plugins, a local Qwen3 model and automatic [ArtCraft setup](docs/artcraft.md) when online. |
 | **[Workstation](docs/workstation.md)** | Everything in Desktop plus Kitty, Zsh, Git, Git LFS, GitHub CLI, Python 3, build-essential, Docker Engine and Compose, Node.js 24, pnpm, Yarn, OpenCode and extra OBS plugins. |
 
-Choose **Workstation** to start coding with OpenCode and Docker. Both dev7
-images boot the same live desktop. The signed package archive on the USB
-provides OBS, all 19 ArtCraft packages and, on Workstation, the developer
-tools for offline installation. These apps appear after you install to disk.
+Choose **Workstation** for coding with OpenCode and Docker. Both editions
+boot the same live desktop. The USB provides OBS, Qwen3 and, on Workstation,
+the developer tools for offline installation.
 
-[Build an ISO locally](docs/self-hosting.md#make-the-installer). The
-[GitHub Actions builds](docs/self-hosting.md#build-with-github-actions)
-verify the images with uploads off by default. Test yours in
-[QEMU](docs/self-hosting.md#test-installation-and-first-boot)
-or [VirtualBox](docs/developer-preview.md#test-in-virtualbox-first) before
-[flashing a USB stick](docs/boot-usb.md).
+**ArtCraft** installs automatically from its official signed APT repository
+when you install FancyLinux online. If you install offline, connect later and
+choose **Install ArtCraft** in the application menu or run
+`sudo fancy-install-artcraft` to get all 19 apps.
+
+## Get the installer
+
+1. Download your edition’s `.pyz` and `.sha256` files from [GitHub Releases](https://github.com/vygandas/fancylinux/releases).
+2. [Verify and run the Python file](docs/boot-usb.md#get-an-installer-iso)
+   on Linux, macOS or Windows. It fetches the Kubuntu base and creates a
+   verified FancyLinux ISO. Allow **16 GiB** of free disk space.
+3. [Flash a 16 GB USB stick](docs/boot-usb.md#write-the-usb-stick)
+   or test the ISO in a disposable virtual machine.
+
+Prefer to [build from source](#build-from-source)? The
+[Linux build guide](docs/self-hosting.md) includes an offline QEMU test.
 
 > [!WARNING]
 > Flashing erases the selected USB stick. Installing can erase the target
-> disk. Back up your data and use a spare drive. A fresh dev7 installation
+> disk. Back up your data and use a spare drive. A fresh dev8 installation
 > and Secure Boot still need testing. See the [preview results](docs/developer-preview.md).
 
 ## Try a local coding experiment
@@ -68,7 +77,7 @@ to save the desktop, webcam and combined recording in one folder per take.
 Edit the footage in **FilmCraft**, design a thumbnail in **PhotoCraft** or
 draw a title in **VectorCraft**.
 
-### Included ArtCraft apps
+### Apps installed by ArtCraft setup
 
 | Task | Apps |
 | --- | --- |
@@ -114,6 +123,8 @@ make installer
 ```
 
 Preparation downloads several gigabytes. The build then works offline.
+`make prepare-artcraft` caches the Ubuntu WebKitGTK runtime for Studio.
+The official ArtCraft apps download when you install online.
 For Workstation, use the [Workstation build steps](docs/self-hosting.md#workstation).
 Both editions write `FancyLinux-<version>.iso` and `.iso.sha256` under
 `.local/iso/`. Use a fresh version for each new build.
@@ -137,6 +148,6 @@ recipients. Private changes can stay private. Contributions back to
 FancyLinux are welcome and voluntary.
 
 Third-party software, models and assets retain their respective licenses.
-Review the [ArtCraft notices](docs/artcraft.md#updates-and-redistribution)
+Review the [ArtCraft notices](docs/artcraft.md)
 and [packaging notes](docs/packages.md#future-release-channel) before
 redistributing an image.

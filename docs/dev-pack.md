@@ -2,7 +2,7 @@
 
 [Workstation](workstation.md) · [Native builds](self-hosting.md) · [Preparation script](../scripts/prepare-dev-pack.sh)
 
-The dev7 installers carry the Ubuntu packages needed to complete installation
+The dev8 installers carry the Ubuntu packages needed to complete installation
 without a network connection. Each pack contains the additional packages and
 upgrades needed on the pinned Kubuntu 26.04.1 amd64 base.
 
@@ -14,8 +14,11 @@ upgrades needed on the pinned Kubuntu 26.04.1 amd64 base.
 
 The [Workstation package list](../live/workstation/packages.txt) supplies the
 terminal and plugin selections for the last pack. The package builder and
-ISO checks read the same list. The [ArtCraft apps](artcraft.md) themselves
-come from upstream releases and are cached separately in `.local/artcraft/`.
+ISO checks read the same list. `make prepare-artcraft` caches only the
+Ubuntu runtime in the table. Both editions include [ArtCraft setup](artcraft.md)
+in `fancylinux-desktop`. Setup downloads the 19 applications from the vendor’s
+signed APT repository during online installation or when you run it later.
+The ISO and offline update archive contain no ArtCraft application binaries.
 
 ## Prepare once online
 
@@ -53,12 +56,11 @@ a fresh ISO version.
 
 The [media archive builder](../scripts/build-repo.sh) rechecks each pack
 before copying its packages to `pool/ubuntu/`. To diagnose a preparation
-problem, run the checks individually. Use the first three for either edition.
+problem, run the checks individually. Use the first two for either edition.
 
 ```bash
 bash scripts/prepare-dev-pack.sh --obs --check
 bash scripts/prepare-dev-pack.sh --artcraft --check
-bash scripts/prepare-artcraft.sh --check
 
 # Workstation only
 bash scripts/prepare-dev-pack.sh --check
@@ -81,7 +83,7 @@ Follow the [Desktop build steps](self-hosting.md#desktop) or build and
 verify the Workstation ISO with an unused version.
 
 ```bash
-export VERSION=0.1.0~dev7
+export VERSION=0.1.0~dev8
 make workstation
 (cd .local/iso && sha256sum --check "FancyLinux-$VERSION.iso.sha256")
 make smoke-workstation

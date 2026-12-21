@@ -71,7 +71,9 @@ In PhotoCraft, open the background, import the foreground as its own layer,
 and check the composition at small size before exporting. Save the layered
 project as well as a flattened thumbnail. The [global skill](../live/image-studio/skills/image-studio/SKILL.md)
 explains the handoff. Start a new Claude Code or Codex session after installation.
-Both dev7 editions install [PhotoCraft](artcraft.md). Automated composition
+Both dev8 editions download PhotoCraft during online [ArtCraft setup](artcraft.md).
+If you installed offline, connect and choose **Install ArtCraft** in the
+application menu or run `sudo fancy-install-artcraft`. Automated composition
 also needs the agent bridge configured in your client.
 
 For a non-commercial transparency experiment with Qwen installed, run

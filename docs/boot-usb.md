@@ -5,47 +5,77 @@ Intel or AMD PC. You can try it offline and shut down without installing.
 For a first install, use a spare drive or a disposable VM in
 [QEMU](self-hosting.md#test-installation-and-first-boot) or
 [VirtualBox](developer-preview.md#test-in-virtualbox-first). The project's
-installer VMs use 8 GiB of RAM and a 64 GiB disk. The dev7 installer
+installer VMs use 8 GiB of RAM and a 64 GiB disk. The dev8 installer
 checks for at least 4 GiB of RAM and 32 GiB of disk space. Allow more
 room for projects, recordings and optional models.
 
 ## Get an installer ISO
 
-For dev7, [build locally](self-hosting.md) for Desktop (`make installer`)
-or [Workstation](workstation.md) (`make workstation`). Find the image and
-checksum in `.local/iso/`. GitHub builds verify the media with uploads
-off by default. See the [ArtCraft redistribution notes](artcraft.md#updates-and-redistribution).
+Use a computer with **Python 3** and about **16 GiB of free disk space**.
+You can prepare the ISO on Linux, macOS or Windows without installing
+Linux build tools.
 
-If a trusted build has an artifact, sign in to GitHub and open [Installer images](https://github.com/vygandas/fancylinux/actions/workflows/images.yml).
-Choose a successful run on `main` for the edition you want. Check its commit
-and note the ISO's SHA-256 digest in the run summary. If the run included
-an upload, [download the ZIP under **Artifacts**](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
-and extract it on your computer. The artifact name includes the edition
-and commit. The ISO filename alone does not distinguish the two editions.
+1. Open [FancyLinux dev8](https://github.com/vygandas/fancylinux/releases/tag/v0.1.0-dev8)
+   on [GitHub Releases](https://github.com/vygandas/fancylinux/releases).
+   Under **Assets**, download both files for [one edition](../README.md#choose-an-edition).
+   Save them in a new folder on your computer.
 
-Artifacts expire after one day.
+   | Edition | Python application | Checksums |
+   | --- | --- | --- |
+   | Desktop | `FancyLinux-0.1.0-dev8-desktop-amd64.pyz` | `FancyLinux-0.1.0-dev8-desktop-amd64.sha256` |
+   | Workstation | `FancyLinux-0.1.0-dev8-workstation-amd64.pyz` | `FancyLinux-0.1.0-dev8-workstation-amd64.sha256` |
 
-Use the versioned `FancyLinux-<version>.iso`. The Kubuntu ISO is a build
-input. The older [live test images](live-test.md) are for desktop experiments
-and cannot install the FancyLinux customization.
+2. **Verify the Python application before running it.** Open a terminal
+   in that folder and run the command for your system.
+
+   | System | Command |
+   | --- | --- |
+   | Linux | `sha256sum FancyLinux-*.pyz` |
+   | macOS | `shasum -a 256 FancyLinux-*.pyz` |
+   | Windows PowerShell | `Get-FileHash .\FancyLinux-*.pyz -Algorithm SHA256` |
+
+   Open the `.sha256` file in a text editor. It lists separate hashes for
+   the application and the ISO. Compare all 64 characters of your result
+   with the **`.pyz` line**, ignoring letter case. **Stop if they differ.**
+
+3. Run the verified application as your regular user. These commands
+   use **Workstation**. For **Desktop**, replace `workstation` with `desktop`.
+
+   | System | Command |
+   | --- | --- |
+   | Linux or macOS | `python3 FancyLinux-0.1.0-dev8-workstation-amd64.pyz` |
+   | Windows PowerShell | `py -3 FancyLinux-0.1.0-dev8-workstation-amd64.pyz` |
+
+   The application downloads the original Kubuntu 26.04.1 image from
+   upstream. If you already have `kubuntu-26.04.1-desktop-amd64.iso`,
+   place it in the same folder before running the command to reuse it.
+   The application creates and verifies a matching `FancyLinux-*.iso`
+   beside the `.pyz` file. **Use that FancyLinux ISO to flash the USB.**
+
+You can also [build locally on Linux](self-hosting.md#make-the-installer)
+for Desktop (`make installer`) or Workstation (`make workstation`). Find
+the image and checksum in `.local/iso/`. The older [live test images](live-test.md)
+are for desktop experiments and cannot install the FancyLinux customization.
 
 ## Verify the ISO
 
-Keep the ISO and its matching `.iso.sha256` file together in a folder with
-no other images. Open a terminal there and use the command for your system.
+Run the command for your system in the folder containing the finished
+FancyLinux ISO.
 
-| System | Command | Expected result |
-| --- | --- | --- |
-| Linux | `sha256sum --check FancyLinux-*.iso.sha256` | The ISO filename followed by `OK` |
-| macOS | `shasum -a 256 -c FancyLinux-*.iso.sha256` | The ISO filename followed by `OK` |
-| Windows PowerShell | `Get-FileHash .\FancyLinux-*.iso -Algorithm SHA256` | The hash matches the first 64 characters of the checksum file, ignoring case |
+| System | Command |
+| --- | --- |
+| Linux | `sha256sum FancyLinux-*.iso` |
+| macOS | `shasum -a 256 FancyLinux-*.iso` |
+| Windows PowerShell | `Get-FileHash .\FancyLinux-*.iso -Algorithm SHA256` |
 
-For a GitHub build, also compare the digest in the checksum file with the
-one in the run summary. **Stop if either check fails.** Download both files
-again or rebuild the image.
-The checksum detects corruption. Each build uses a fresh signing key for its
-offline packages, so even builds of the same version can differ. Only use
-images from a source you trust.
+For a release download, compare the 64-character result with the **`.iso`
+line** in your edition’s `.sha256` file and the final ISO digest in the
+release notes. Ignore letter case. For your own build, compare it with
+the first 64 characters of the matching `.iso.sha256` file. Local builds
+use fresh signing keys and can have different hashes even for the same version.
+
+**Stop if the hashes differ.** Download the files again or rebuild the image.
+Only use images from a source you trust.
 
 ## Write the USB stick
 
@@ -53,8 +83,7 @@ images from a source you trust.
 > Flashing erases the entire selected drive. Back up the stick and unplug
 > other external drives, especially your backup drive.
 
-1. Use a USB stick larger than the ISO. A 16 GB stick gives recent builds
-   room to spare. Keep the ISO on your computer.
+1. Use a 16 GB USB stick or larger. Keep the ISO on your computer.
 2. Open [Etcher](https://etcher.io/) on Linux, Windows or macOS. Select the
    `.iso` file as the image. Simply copying the file onto the stick won't
    make it bootable.
@@ -72,8 +101,8 @@ images from a source you trust.
 2. Choose **Try or Install FancyLinux Developer Preview**. If the screen
    stays black, restart and choose **FancyLinux (safe graphics)**.
 3. Test the display, keyboard, mouse and network adapter. Use **Super + Space**
-   to open Dolphin and explore the live desktop. OBS, [ArtCraft](artcraft.md)
-   and the extra Workstation tools become available after installation.
+   to open Dolphin and explore the live desktop. The installer places OBS
+   and the extra Workstation tools on the target disk.
 
 ![Live desktop with Install and Harness in the top bar](images/preview-live.png)
 
@@ -81,7 +110,7 @@ images from a source you trust.
 the live user's home folder disappear when the session ends.
 
 If the USB is missing from the boot menu, check that you flashed the
-extracted FancyLinux ISO, try another port and restart with the stick
+verified FancyLinux ISO, try another port and restart with the stick
 inserted. If you see a stock Kubuntu installer without the FancyLinux
 desktop, check that you selected the rebuilt ISO instead of the base image.
 
@@ -92,9 +121,12 @@ desktop, check that you selected the rebuilt ISO instead of the base image.
 > restore your backup, disconnect unrelated drives and leave the installer
 > USB in place. These steps assume an empty target drive.
 
-1. Choose **Install** in the top bar. Set your language, location and
-   keyboard layout. Select **Normal installation**. You can continue past
-   the [offline warning](images/preview-installer.png).
+1. For automatic [ArtCraft setup](artcraft.md), connect to the internet.
+   The installer downloads all 19 apps from the official signed APT repository.
+   You can also install FancyLinux offline and add ArtCraft later. Choose
+   **Install** in the top bar. Set your language, location and keyboard layout.
+   Select **Normal installation**. If offline, you can continue past the
+   [network warning](images/preview-installer.png).
 2. On **Partitions**, identify the spare drive by model and capacity.
    Choose **Erase disk** only if you intend to replace everything on that
    drive. Stop if the target is missing or ambiguous.
@@ -108,7 +140,10 @@ desktop, check that you selected the rebuilt ISO instead of the base image.
 
 Unlock the disk if prompted, sign in and run `fancy-check` in a terminal.
 It checks the installed packages, boot mode and storage layout without
-changing anything. Press **Super + Space** and search for PhotoCraft.
-On Workstation, run `fancy-code --check` to test the local model.
-See [first boot and updates](developer-preview.md#first-boot-and-updates)
+changing anything. On Workstation, run `fancy-code --check` to test the local
+model. See [first boot and updates](developer-preview.md#first-boot-and-updates)
 for GPU checks and offline updates.
+
+If you installed offline, connect to the internet. Choose **Install ArtCraft**
+in the application menu or run `sudo fancy-install-artcraft`.
+After setup, press **Super + Space** and search for PhotoCraft.

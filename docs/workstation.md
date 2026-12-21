@@ -3,9 +3,15 @@
 The workstation edition adds `fancylinux-devtools` to the installed system.
 Boot from the installed drive to use these tools. The USB live desktop
 and the core desktop edition omit the optional developer package.
-Both dev7 editions install [ArtCraft](artcraft.md) and [OBS Studio](obs.md)
-from the USB. Try the [first coding experiment](../README.md#try-a-local-coding-experiment)
+The [dev8 Workstation installer](boot-usb.md#get-an-installer-iso) includes
+the developer tools, [OBS Studio](obs.md) and Qwen3 for offline use.
+Try the [first coding experiment](../README.md#try-a-local-coding-experiment)
 to test the local Node.js and OpenCode setup.
+
+Both editions install [ArtCraft](artcraft.md) automatically from the
+official signed APT repository when online. After an offline installation,
+connect and choose **Install ArtCraft** or run `sudo fancy-install-artcraft`
+to download Studio, Launcher and all 17 Craft apps.
 
 | Included | How to use it |
 | --- | --- |

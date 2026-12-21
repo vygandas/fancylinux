@@ -3,8 +3,9 @@
 [Project overview](README.md) · [Desktop design](docs/desktop.md) · [Development plan](docs/development.md)
 
 The goal is to go from a fresh install to a first experiment quickly.
-Try a local agent, build and test some code, then record and edit a demo. Checked items record completed
-builds, package checks or VM tests. See [Developer Preview results](docs/developer-preview.md)
+Try a local agent, build and test some code, then record and edit a demo.
+Checked items record completed builds, package checks or VM tests.
+See [Developer Preview results](docs/developer-preview.md)
 for the scope of each installer test.
 
 ## Installation
@@ -28,6 +29,12 @@ for the scope of each installer test.
 - [x] Complete a fresh dev3 VM installation, reboot without the ISO and
   [check the developer tools and local coding session](docs/images/workstation-tools.png)
   as the new user.
+- [ ] Check the [release downloads](docs/boot-usb.md#get-an-installer-iso) for
+  both editions on Linux, macOS and Windows. Test a new Kubuntu download
+  and reuse of a verified base. Compare the final ISO hashes with the notes.
+- [ ] Complete fresh dev8 installations of Desktop and Workstation in an
+  offline VM. Check startup without the USB, local inference and OBS.
+  Test Secure Boot separately on supported hardware.
 - [ ] Set up a long-lived release signing process and publish verified
   updates and checksums under fancylinux.com.
 - [x] Verify dev4 Qwen3 inference on the second PC's RTX 2070 SUPER using
@@ -93,13 +100,16 @@ below track individual experiments.
 
 ## Preinstalled apps
 
-- [x] Package [ArtCraft](docs/artcraft.md) for both dev7 installers, including
-  Studio, Launcher and all 17 current Crafting Apps.
-- [ ] Complete fresh offline installations of both editions. Launch every
-  app, save and reopen projects, then test upgrades on an older system.
+- [x] Include [ArtCraft setup](docs/artcraft.md) in both dev8 editions.
+  Fetch Studio, Launcher and all 17 Crafting Apps from the official signed
+  APT repository. Keep vendor applications off the ISO.
+- [ ] Test automatic downloads during a connected installation. Repeat
+  after an offline installation using **Install ArtCraft**. Check retry
+  after a network interruption and update an older system.
+- [ ] Launch each app, save and reopen projects and verify that settings
+  survive an update with `sudo fancy-install-artcraft`.
 - [ ] Run the [catalog check](docs/artcraft.md#check-before-every-iso-and-update-release)
-  before each release. Review new apps and resolve redistribution rights
-  for Studio's third-party assets before publishing media.
+  before each release. Review new apps, signing key changes and licenses.
 - [ ] Test driving the ArtCraft apps from Harness, opening the same editable
   project by hand and continuing where the agent left off.
 - [ ] **WhisperX** — package the speech engine and model files for offline
