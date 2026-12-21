@@ -2,8 +2,9 @@
 
 The installed preview uses Kubuntu 26.04 LTS (amd64) as its base. Ubuntu
 continues to supply the kernel, drivers, desktop libraries and security updates.
-Five locally built packages carry the core additions. The [workstation](workstation.md)
-adds a sixth package.
+`make packages` builds the first five packages below. The dev7 installer
+adds the ArtCraft metapackage during media assembly. [Workstation](workstation.md)
+adds a seventh FancyLinux package for developer tools.
 
 | Package | Contents | Version policy |
 | --- | --- | --- |
@@ -12,43 +13,60 @@ adds a sixth package.
 | `fancylinux-sdk` | Pinned Deep Agents Python dependencies for CPython 3.14 | Separate version for the locked wheel set |
 | `fancylinux-model` | Qwen3 0.6B Q8_0 and license | Separate version for model weights |
 | `fancylinux-obs` | [Source Record and example scene](obs.md), with dependencies on Ubuntu's OBS Studio, obs-plugins, Stroke Glow Shadow and Advanced Masks | Preview version |
+| `fancylinux-artcraft` | [ArtCraft Studio, Launcher and all 17 Craft apps](artcraft.md) as dependencies, the package manifest and Studio notices | Separate catalog version |
 | `fancylinux-devtools` | Local OpenCode launcher, model servers, Node and package managers, with dependencies on Git and Docker | Workstation preview version |
 
-The installer selects `fancylinux-obs` alongside `fancylinux-harness`,
-which pulls in desktop, SDK and model. A routine desktop
-and Harness update leaves the large model and SDK in place. The installed
-packages use a private Dolphin wrapper and a distinct Plasma theme. The
-Kubuntu live session replacements stay on live media. Settings under each
-user's home directory stay outside package ownership.
+[Calamares](../scripts/install-media-packages.sh) requests
+`fancylinux-harness`, `fancylinux-obs` and `fancylinux-artcraft` on both
+editions. Harness brings in the desktop, SDK and model. The live desktop
+uses those four packages while OBS, ArtCraft and the Workstation tools
+stay in the signed archive until installation. User settings remain
+outside package ownership.
+
+## What goes on the ISO
+
+[The media builder](../scripts/build-repo.sh) creates an APT archive
+under `/fancylinux/` on the ISO.
+
+| Directory | Contents |
+| --- | --- |
+| `pool/main/` | The five core packages and, on Workstation, `fancylinux-devtools` |
+| `pool/ubuntu/` | [Ubuntu dependencies](dev-pack.md) for OBS, ArtCraft and the selected edition |
+| `pool/artcraft/` | The 19 pinned upstream packages and `fancylinux-artcraft` |
+
+The [ArtCraft staging script](../scripts/prepare-artcraft.sh) checks each
+package's name, version, architecture, size and SHA-256 against the
+[lock file](../scripts/artcraft.lock). The metapackage requires at least
+those versions. Calamares checks the exact versions from the ISO during
+installation. The manifest and Studio license notices are installed under
+`/usr/share/doc/fancylinux-artcraft/`. Bump the metapackage version when
+changing its contents.
+
+`make repo` and `make workstation-repo` create [offline update archives](offline-updates.md)
+from `pool/main/` packages. They leave the ArtCraft suite and Ubuntu
+dependencies in place. See [ArtCraft on existing systems](artcraft.md#add-the-suite-to-an-older-installation)
+to install or update the suite separately. A routine desktop and Harness
+update keeps the SDK and model when their versions are unchanged.
 
 ## Build from a checkout
 
-Use a normal account on a Linux x86-64 build machine, including FancyLinux
-itself or Ubuntu under WSL. Use a Linux filesystem for temporary files and
-output. Install the build tools once if needed.
+Use a regular Linux amd64 account with the
+[build prerequisites](self-hosting.md#set-up-the-checkout). Run these commands
+from the repository root to create a disposable test archive. Only
+`make prepare` needs a connection, and this workflow skips the Kubuntu
+ISO and ArtCraft downloads.
 
 ```bash
-sudo apt install apt-utils dpkg-dev gnupg gpgv curl unzip squashfs-tools
-```
-
-Run these commands from the repository root. The first four fetch and
-verify the pinned payloads. After preparation, the build and tests run offline.
-
-```bash
-bash scripts/prepare-assistant.sh
-bash scripts/prepare-deepagents.sh
-bash scripts/stage-gpu.sh --prepare
-bash scripts/stage-obs.sh --prepare
-
+make prepare
 build=$(mktemp -d)
-bash scripts/build-packages.sh "$build/debs" 0.1.0~dev5
+bash scripts/build-packages.sh "$build/debs" 0.1.0~dev7
 bash scripts/build-repo.sh "$build/debs" "$build/repository"
 ```
 
 Choose a new archive output directory for each build. Keep the existing
 `debs` directory to include older versions in the next archive. The builder
 refuses to overwrite a package if its bytes changed at the same version. For
-example, after editing Harness, build `0.1.0~dev6`. When changing the SDK or
+example, after editing Harness, build `0.1.0~dev8`. When changing the SDK or
 model, bump its package version and matching Harness dependency in
 [scripts/build-packages.sh](../scripts/build-packages.sh) as well.
 
@@ -60,26 +78,34 @@ enables a source or changes system trust.
 
 ## Verify the install and update path
 
-Use the pinned `casper/filesystem.squashfs` from the Kubuntu 26.04.1 desktop
-ISO. The test accepts an explicit path or uses the installer build cache
-under `~/.cache/fancylinux-live/filesystem.squashfs`.
+To test installation and upgrades, prepare all Desktop inputs online.
+If you have already prepared a dev7 Desktop or Workstation ISO, run just
+the final command offline.
 
 ```bash
-# Once online, or add --check after --obs for an existing pack.
-bash scripts/prepare-dev-pack.sh --obs /path/to/filesystem.squashfs
-bash tests/smoke-packages.sh /path/to/filesystem.squashfs
+make prepare-base
+make prepare prepare-obs prepare-artcraft
+bash tests/smoke-packages.sh
 ```
 
-The test checks the base image digest and extracts the package database,
+The [package test](../tests/smoke-packages.sh) uses the verified
+`filesystem.squashfs` cached by `make prepare-base`. It also accepts an
+explicit path to that file. It extracts Kubuntu's package database,
 file ownership lists and signature verifier into a temporary directory.
-It verifies the media signature with Kubuntu's `gpgv` and simulates
-the full desktop install including OBS with private APT configuration
-and file sources. It then installs the four Harness and desktop packages
-into a disposable root using `dpkg --force-not-root`. A second release
-upgrades only desktop and Harness. The test checks installed file digests,
-a user settings fixture, rejection of the wrong signer, a modified package
-and a modified `InRelease`. This checks package transactions. Boot, graphics
-and login still require separate testing on a VM or the secondary PC.
+It verifies the media signature with Kubuntu's `gpgv` and checks the
+OBS installation plan using a private APT configuration and file sources.
+
+The test installs the desktop, Harness, SDK and model into a disposable
+root with `dpkg --force-not-root`. A second build upgrades desktop and
+Harness. It checks installed file digests, preservation of a user setting
+and rejection of a wrong signer, a changed package and a changed `InRelease`.
+
+Both ISO builds also run [the ArtCraft test](../tests/smoke-artcraft.sh)
+on the archive extracted from the finished image. It simulates the
+combined APT request for that edition and verifies all 19 app versions,
+checksums, executables and desktop entries without launching the apps.
+Use a [disposable VM](self-hosting.md#test-installation-and-first-boot)
+for actual installation, login and application checks.
 
 ## Keep media signing separate from release signing
 
@@ -114,8 +140,10 @@ bash scripts/build-repo.sh "$build/debs" "$build/release" "$SIGNING_FINGERPRINT"
 A release operator must verify the public key fingerprint independently,
 distribute that keyring through a trusted channel, and publish the archive
 atomically. Refresh the metadata before its 14-day expiry. Keep old package
-files available for clients with cached metadata. Review licensing and
-redistribution terms for all included artifacts before public distribution.
+files available for clients with cached metadata. Before sharing an ISO
+or uploading a workflow artifact, review licensing, source availability
+and redistribution terms for all bundled components, including
+[ArtCraft](artcraft.md#updates-and-redistribution), [OBS plugins](obs.md) and model weights.
 
 A possible future `/etc/apt/sources.list.d/fancylinux.sources` would look
 like this. The domain and key are placeholders until release provisioning

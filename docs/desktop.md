@@ -37,8 +37,8 @@ against all three, especially where the bright sky meets the mountains.
 
 ## How Fancy should work
 
-Fancy is the launcher's assistant. [Harness](harness.md) coordinates the
-work across the operating system, including tasks that run on a schedule.
+The experimental [Harness design](harness.md) explores how a launcher
+assistant could coordinate tasks across applications.
 
 **Super + Space** opens the launcher from any app. **Chat with Fancy**
 returns to [the OS chat](agents.md). Type “summarize” to find the original

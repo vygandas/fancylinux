@@ -5,22 +5,25 @@ Intel or AMD PC. You can try it offline and shut down without installing.
 For a first install, use a spare drive or a disposable VM in
 [QEMU](self-hosting.md#test-installation-and-first-boot) or
 [VirtualBox](developer-preview.md#test-in-virtualbox-first). The project's
-installer VMs use 8 GiB of RAM and a 64 GiB disk.
+installer VMs use 8 GiB of RAM and a 64 GiB disk. The dev7 installer
+checks for at least 4 GiB of RAM and 32 GiB of disk space. Allow more
+room for projects, recordings and optional models.
 
 ## Get an installer ISO
 
-Sign in to GitHub and open [Installer images](https://github.com/vygandas/fancylinux/actions/workflows/images.yml).
+For dev7, [build locally](self-hosting.md) for Desktop (`make installer`)
+or [Workstation](workstation.md) (`make workstation`). Find the image and
+checksum in `.local/iso/`. GitHub builds verify the media with uploads
+off by default. See the [ArtCraft redistribution notes](artcraft.md#updates-and-redistribution).
+
+If a trusted build has an artifact, sign in to GitHub and open [Installer images](https://github.com/vygandas/fancylinux/actions/workflows/images.yml).
 Choose a successful run on `main` for the edition you want. Check its commit
 and note the ISO's SHA-256 digest in the run summary. If the run included
 an upload, [download the ZIP under **Artifacts**](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
 and extract it on your computer. The artifact name includes the edition
 and commit. The ISO filename alone does not distinguish the two editions.
 
-Uploads are optional and expire after one day. If there's no download,
-[run the workflow](self-hosting.md#build-with-github-actions) with uploads
-enabled or [build locally](self-hosting.md) for the Desktop edition
-(`make installer`) or [Workstation](workstation.md) (`make workstation`).
-Find the image and checksum in `.local/iso/`.
+Artifacts expire after one day.
 
 Use the versioned `FancyLinux-<version>.iso`. The Kubuntu ISO is a build
 input. The older [live test images](live-test.md) are for desktop experiments
@@ -68,9 +71,9 @@ images from a source you trust.
    USB stick. Secure Boot has yet to be verified on this preview.
 2. Choose **Try or Install FancyLinux Developer Preview**. If the screen
    stays black, restart and choose **FancyLinux (safe graphics)**.
-3. Test the display, keyboard, mouse and network adapter. Open **Harness**
-   in the top bar and try a chat offline. OBS and the extra Workstation
-   tools become available after installation.
+3. Test the display, keyboard, mouse and network adapter. Use **Super + Space**
+   to open Dolphin and explore the live desktop. OBS, [ArtCraft](artcraft.md)
+   and the extra Workstation tools become available after installation.
 
 ![Live desktop with Install and Harness in the top bar](images/preview-live.png)
 
@@ -105,5 +108,7 @@ desktop, check that you selected the rebuilt ISO instead of the base image.
 
 Unlock the disk if prompted, sign in and run `fancy-check` in a terminal.
 It checks the installed packages, boot mode and storage layout without
-changing anything. See [first boot and updates](developer-preview.md#first-boot-and-updates)
+changing anything. Press **Super + Space** and search for PhotoCraft.
+On Workstation, run `fancy-code --check` to test the local model.
+See [first boot and updates](developer-preview.md#first-boot-and-updates)
 for GPU checks and offline updates.

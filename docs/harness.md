@@ -1,12 +1,11 @@
-# FancyLinux as part of Harness
+# Harness design notes
 
 [Overview](../README.md) · [Feature backlog](../TODO.md) · [Desktop design](desktop.md)
 
-**Design decision · 15 December 2026**
+**Experimental design · 15 December 2026**
 
-The entire FancyLinux operating system is part of Harness. The goal is to
-install it on a regular computer, give it a job in plain language and let it
-use that computer to finish the work. The job can run once, on a daily
+Harness is an unfinished prototype. These notes explore how an agent
+could use the desktop to carry out a job described in plain language. The job can run once, on a daily
 schedule or whenever a specified event occurs. A person can watch, step in
 or leave it working.
 
@@ -18,7 +17,9 @@ The [ArtCraft suite](artcraft.md) is part of that workflow. A person should
 be able to describe an app, a design or a video to Harness, then open the
 editable project, make changes and ask an agent to continue from there.
 
-**Current status.** The [main chat](agents.md) can delegate tasks across
+## Prototype features
+
+The [main chat](agents.md) can delegate tasks across
 a user-configured team and show the route a reply took. Agents can read an
 attached note, local time and free disk space when allowed. Chat supports
 switching local Qwen3 models. The [daily routine](installed-vm.md#try-a-daily-summary)

@@ -2,7 +2,8 @@
 
 Feedback from a first boot is especially useful. If you have a spare VM,
 try the [installer](docs/boot-usb.md), disconnect networking and check
-whether you can [ask about the sample note](docs/agents.md#try-a-handoff).
+whether [PhotoCraft](docs/artcraft.md) can save and reopen a project.
+On Workstation, try the [local coding experiment](README.md#try-a-local-coding-experiment).
 You can also help by correcting a setup step or adding a regression test.
 
 ## Report a problem

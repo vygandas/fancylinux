@@ -2,8 +2,8 @@
 
 [Project overview](README.md) · [Desktop design](docs/desktop.md) · [Development plan](docs/development.md)
 
-The target is a fresh installation where chat and dictation work on the
-first boot with the network disconnected. Checked items record completed
+The goal is to go from a fresh install to a first experiment quickly.
+Try a local agent, build and test some code, then record and edit a demo. Checked items record completed
 builds, package checks or VM tests. See [Developer Preview results](docs/developer-preview.md)
 for the scope of each installer test.
 
@@ -36,8 +36,8 @@ for the scope of each installer test.
 
 ## Harness
 
-The [Harness design](docs/harness.md) covers the operating system, desktop
-tools, local models and how a task moves from assignment to a verified result.
+[Harness](docs/harness.md) is an unfinished agent prototype. The items
+below track individual experiments.
 
 - [x] Make Fancy the main orchestrator. Let users [build specialists](docs/agents.md)
   with prompts, tool permissions and nested teams. Allow direct
@@ -93,10 +93,13 @@ tools, local models and how a task moves from assignment to a verified result.
 
 ## Preinstalled apps
 
-- [ ] Preinstall [everything from ArtCraft](docs/artcraft.md), including
-  Studio, Launcher, all 17 current Crafting Apps and future releases.
-  Run the [catalog check](docs/artcraft.md#check-before-every-iso-and-update-release)
-  before every ISO and update. Add new apps for fresh and existing installs.
+- [x] Package [ArtCraft](docs/artcraft.md) for both dev7 installers, including
+  Studio, Launcher and all 17 current Crafting Apps.
+- [ ] Complete fresh offline installations of both editions. Launch every
+  app, save and reopen projects, then test upgrades on an older system.
+- [ ] Run the [catalog check](docs/artcraft.md#check-before-every-iso-and-update-release)
+  before each release. Review new apps and resolve redistribution rights
+  for Studio's third-party assets before publishing media.
 - [ ] Test driving the ArtCraft apps from Harness, opening the same editable
   project by hand and continuing where the agent left off.
 - [ ] **WhisperX** — package the speech engine and model files for offline

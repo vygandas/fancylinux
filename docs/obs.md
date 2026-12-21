@@ -63,8 +63,8 @@ For an older installed preview, build from a [prepared checkout](packages.md)
 and install the package once with Ubuntu sources available.
 
 ```bash
-make packages VERSION=0.1.0~dev6
-sudo apt install --no-install-recommends --no-remove ./.local/packages/fancylinux-obs_0.1.0~dev6_amd64.deb
+make packages VERSION=0.1.0~dev7
+sudo apt install --no-install-recommends --no-remove ./.local/packages/fancylinux-obs_0.1.0~dev7_amd64.deb
 ```
 
 Ubuntu supplies subsequent OBS and distro plugin updates. The dev5

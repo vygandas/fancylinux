@@ -2,12 +2,13 @@
 
 [FancyLinux](../README.md) · [Build on FancyLinux](self-hosting.md) · [Recovery](recovery.md)
 
-The [installer](../scripts/build-installer.sh) builds Debian packages for the
-desktop, Harness, SDK, starter model and optional [workstation tools](workstation.md).
-The same [desktop files](../scripts/stage-desktop.sh)
-also power the earlier [live ISO](live-test.md#rebuild-on-a-fresh-checkout)
-and [persistent VM](installed-vm.md). Build from a checkout and verified
-inputs. Keep home directories, credentials and VM state out of release images.
+The [dev7 installer](../scripts/build-installer.sh) builds a KDE Plasma
+desktop, adds local model tools and stages [OBS](obs.md) and
+[ArtCraft](artcraft.md) for offline installation. The [Workstation
+edition](workstation.md) also includes development tools.
+The earlier [live ISO](live-test.md#rebuild-on-a-fresh-checkout) and
+[persistent VM](installed-vm.md) share the same [desktop sources](../scripts/stage-desktop.sh).
+Keep home directories, credentials and VM state out of release images.
 
 ## Where the work happens
 
@@ -29,15 +30,16 @@ or test GPU access inside a Linux VM.
 
 1. Keep desktop defaults, artwork, assistant code and build scripts in Git.
    Start with Plasma configuration and use Qt 6 and QML for custom UI.
-2. Run `make test` as a regular Linux user. Run `make prepare` once online to
-   cache the model, runners and SDK, then `make packages` for local packages
-   or `make repo` for a signed test archive. Use a disposable guest when
-   testing installs or upgrades.
+2. Run `make test` as a regular Linux user. The [ArtCraft tests](../tests/test_artcraft.py)
+   use tiny synthetic packages. Run `make prepare` once online to cache the
+   starter model, runners, SDK and OBS Source Record filter. Use `make packages`
+   for the five [core packages](packages.md) or `make repo` for a signed test
+   archive. Full installer builds require the additional steps below.
 3. Check both an existing account and a new one. An update should preserve
    personal settings while a new account should get the intended defaults.
-4. Test the assistant and the [first Harness assignment](harness.md#first-working-demonstration)
-   with the network disconnected. The [planned developer tools](../TODO.md#developer-tools)
-   include Codex and Claude Code. Using them and signing in remain optional.
+4. Try [recording a demo](obs.md) and [a local agent handoff](agents.md#try-a-handoff)
+   offline. On Workstation, run the [Node.js example](../README.md#try-a-local-coding-experiment)
+   and `fancy-code --check` to test the local OpenCode connection.
 
 Use `make help` for the [targets](../Makefile) and `make -n installer` to
 inspect the build command. Follow the [native Linux walkthrough](self-hosting.md)
@@ -96,26 +98,36 @@ paths, compositor behavior and shortcuts.
 
 ## From packages to USB
 
-Every release starts with the [ArtCraft catalog check](artcraft.md#check-before-every-iso-and-update-release).
-Add newly released apps to the default install and upgrade path.
+Use a fresh version and a clean checkout. Review the [ArtCraft catalog](artcraft.md#check-before-every-iso-and-update-release)
+and [locked packages](../scripts/artcraft.lock) before updating the image.
+The [build guide](self-hosting.md#make-the-installer) includes the prerequisites,
+disk budget and exact verification commands.
 
-1. Start with a verified [Kubuntu installation image](https://cdimage.ubuntu.com/kubuntu/releases/26.04/release/). Record the input image, checksum and package versions.
-2. For the secondary PC, run `make prepare-workstation` while online, then
-   `make workstation` and `make smoke-workstation` offline. The core edition
-   uses `make installer`. Each build writes its image and checksum under
-   `.local/iso/`. Pass the same `VERSION` to all build and preview commands.
-3. Use [`make preview` and `make boot`](self-hosting.md#test-installation-and-first-boot)
-   for a new offline VM with a blank virtual disk, then repeat the
-   [assistant test](installed-vm.md#try-a-daily-summary) after installation.
-4. Before touching physical media, verify the ISO digest, back up the
-   secondary PC and check the [recovery plan](recovery.md). Boot the target
-   into the live session and check display, input and storage before
-   installing. Verify GPU acceleration again on the installed system.
+1. Run `make prepare-base` online to verify the Kubuntu ISO and cache the
+   stock filesystem. For Desktop, run `make prepare prepare-obs prepare-artcraft`.
+   For Workstation, run `make prepare-workstation`, which includes those steps.
+2. Disconnect the network and run `make installer` for Desktop or
+   `make workstation` for Workstation. Both check the hybrid boot layout
+   and [ArtCraft installation plan](../tests/smoke-artcraft.sh). Verify
+   the ISO checksum in `.local/iso/`. Record the edition, commit, version,
+   digest and exact package inputs.
+3. For Desktop run `bash tests/smoke-packages.sh` to check package installs
+   and upgrades. For Workstation run `make smoke-workstation` to test the
+   ISO and its developer binaries.
+4. Use [`make preview` and `make boot`](self-hosting.md#test-installation-and-first-boot)
+   to install in a new offline VM. Pass the ISO version to `make preview`.
+   Check the installed app versions, launchers and project files after reboot.
+   Record any features that need a network connection or sign-in.
+5. Before [writing a USB](boot-usb.md), back up the test PC and check the
+   [recovery plan](recovery.md). Check display, input and storage in the
+   live desktop. Verify GPU acceleration on the installed system.
 
-Keep the base distribution's normal update path. `make repo` and
+Keep Ubuntu's normal update sources enabled. `make repo` and
 `make workstation-repo` produce [local update archives](offline-updates.md).
-Publishing updates requires a persistent release key
-and a trusted APT source.
+The ArtCraft packages and Ubuntu dependency packs are specific to installer
+media. Keep uploads off until you have checked the
+[redistribution terms](artcraft.md#updates-and-redistribution). A public update service also needs a [persistent release
+key and a trusted APT source](packages.md#future-release-channel).
 
 ## Open decisions
 

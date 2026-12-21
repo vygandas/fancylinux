@@ -1,67 +1,114 @@
 # FancyLinux
 
 [![CI](https://github.com/vygandas/fancylinux/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vygandas/fancylinux/actions/workflows/ci.yml)
-**Developer Preview · amd64 · KDE Plasma**
 
-FancyLinux is a Kubuntu 26.04 LTS desktop with a local AI assistant called
-**Fancy**. Open **Harness** to ask about a document, give a specialist its
-own tools, or schedule a daily summary that you can edit in Kate. The
-bundled Qwen3 0.6B model runs offline on the CPU or a supported Vulkan GPU.
+**Developer Preview · Kubuntu 26.04 LTS · KDE Plasma · amd64**
+
+FancyLinux is a desktop for trying ideas quickly. Build a prototype, ask
+a local LLM agent why a test failed, then record your screen in OBS and
+cut a demo in FilmCraft. The custom Plasma desktop pairs illustrated wallpapers
+with a floating dock and a keyboard launcher. Press **Super + Space** to
+find an app.
 
 **[Boot from USB](docs/boot-usb.md)** · **[Build an ISO](docs/self-hosting.md)** · **[Explore the docs](docs/README.md)** · **[Contribute](CONTRIBUTING.md)**
 
-![FancyLinux running Harness offline, with a note attached and a reply from the Notes agent](docs/images/harness-chat.png)
+![Dolphin in the FancyLinux Dusk theme, with a floating dock and the Sunset lake wallpaper](docs/images/dusk-files.png)
 
-## Try the preview
+## Choose an edition
 
-1. **Choose an edition.** Desktop includes Harness, the starter model and
-   [OBS Studio with three filters](docs/obs.md). [Workstation](docs/workstation.md)
-   adds Git, Docker, Node.js, Kitty, Zsh, OpenCode and extra OBS plugins.
-   The live session is the same for both editions. OBS and the Workstation
-   tools are installed to disk.
-2. **Get the installer.** [Build locally](docs/self-hosting.md)
-   or download the ISO and its checksum from a trusted
-   [GitHub Actions build](docs/boot-usb.md#get-an-installer-iso) when available.
-   These are development builds with disposable package signing keys.
-3. **Start in a VM or on a spare PC.** Try [QEMU](docs/self-hosting.md#test-installation-and-first-boot)
-   or [VirtualBox](docs/developer-preview.md#test-in-virtualbox-first), or
-   [verify the ISO and write a bootable USB](docs/boot-usb.md). You can
-   explore the live desktop without installing.
+| Edition | What you get after installation |
+| --- | --- |
+| **Desktop** | Plasma, [OBS Studio](docs/obs.md) with three recording plugins, the [ArtCraft suite](docs/artcraft.md) and a local Qwen3 model. |
+| **[Workstation](docs/workstation.md)** | Everything in Desktop plus Kitty, Zsh, Git, Git LFS, GitHub CLI, Python 3, build-essential, Docker Engine and Compose, Node.js 24, pnpm, Yarn, OpenCode and extra OBS plugins. |
+
+Choose **Workstation** to start coding with OpenCode and Docker. Both dev7
+images boot the same live desktop. The signed package archive on the USB
+provides OBS, all 19 ArtCraft packages and, on Workstation, the developer
+tools for offline installation. These apps appear after you install to disk.
+
+[Build an ISO locally](docs/self-hosting.md#make-the-installer). The
+[GitHub Actions builds](docs/self-hosting.md#build-with-github-actions)
+verify the images with uploads off by default. Test yours in
+[QEMU](docs/self-hosting.md#test-installation-and-first-boot)
+or [VirtualBox](docs/developer-preview.md#test-in-virtualbox-first) before
+[flashing a USB stick](docs/boot-usb.md).
 
 > [!WARNING]
-> Flashing a USB erases the selected stick. Installing to a disk can erase
-> its contents too. Back up your data and check the target drive at each
-> step. A fresh dev6 installation and Secure Boot still need testing.
-> See the [preview test results](docs/developer-preview.md).
+> Flashing erases the selected USB stick. Installing can erase the target
+> disk. Back up your data and use a spare drive. A fresh dev7 installation
+> and Secure Boot still need testing. See the [preview results](docs/developer-preview.md).
 
-## Ask Fancy about a note
+## Try a local coding experiment
 
-Press **Super + Space** and choose **Chat with Fancy**. Attach
-[`Documents/Studio handoff.md`](live/Studio%20handoff.md) and ask
-*“Who owns the captions and when are they due?”* Check the answer against
-the note. Leo is responsible for captions by Friday.
+On an installed **Workstation**, open Kitty and paste this test. It uses
+Node's built-in test runner and needs no package downloads.
 
-In **Harness → Routine**, use **Run now** to save a Markdown summary.
-Open it from [History](docs/images/harness-history.png), edit it, and
-run the routine again. Harness preserves your edits. Chat messages clear
-when you quit. On an installed system, saved documents, preferences and
-routine history survive a restart.
+```bash
+node <<'JS'
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const frames = (seconds, fps) => Math.round(seconds * fps)
+test('a 12-second intro at 30 fps', () => assert.equal(frames(12, 30), 360))
+JS
+```
 
-See [agent permissions and desktop controls](docs/agents.md), [larger local
-models](docs/model-packs.md) and [scheduled summaries](docs/installed-vm.md#try-a-daily-summary).
-Optional tools add [voice typing](docs/dictation.md), [audio production](docs/audio-studio.md)
-and [image generation](docs/image-studio.md) after installation.
+Change `frames(12, 30)` to `frames(12, 24)` and run the test again. It should
+report 288 frames against the expected 360. Open **OpenCode (local)**, paste
+the JavaScript and test output, and ask why the test failed.
+
+Run `fancy-code --check` to verify [OpenCode's local connection](docs/opencode.md).
+The bundled Qwen3 0.6B runs offline through llama.cpp on the CPU or a supported
+Vulkan GPU. Try the optional [Qwen3 4B and 8B packs](docs/model-packs.md) for
+larger tasks. Review proposed edits and commands before approving them.
+
+## Record and edit a demo
+
+Import the [OBS scene collection](docs/obs.md#record-a-desktop-and-camera-separately)
+to save the desktop, webcam and combined recording in one folder per take.
+Edit the footage in **FilmCraft**, design a thumbnail in **PhotoCraft** or
+draw a title in **VectorCraft**.
+
+### Included ArtCraft apps
+
+| Task | Apps |
+| --- | --- |
+| Generate images and video, compose scenes | ArtCraft Studio |
+| Manage apps | ArtCraft Launcher |
+| Edit photos and draw illustrations | PhotoCraft, LightCraft, VectorCraft |
+| Edit video, motion graphics, animation and sound | FilmCraft, EffectCraft, AniCraft, SoundCraft |
+| Design layouts, interfaces and PDFs | DesignCraft, FigCraft, PdfCraft |
+| Create textures, materials and CAD drawings | TextureCraft, MaterialCraft, CADCraft |
+| Write documents, prepare slides and work with spreadsheets | WordCraft, DeckCraft, GridCraft |
+| Prototype software | Craft Anything |
+
+[ArtCraft Studio](docs/artcraft.md) may require an internet connection, an account and credits
+for generation. The ISO includes no offline video generation model.
+
+### Optional local models
+
+Install these tools from a checkout after booting the installed system.
+The initial setup downloads models. Check each guide for GPU and disk requirements.
+
+| Task | Local tools | Install |
+| --- | --- | --- |
+| [Generate and edit thumbnails](docs/image-studio.md) | ComfyUI, FLUX.2 Klein 4B, Z-Image Turbo, BEN2 and Real-ESRGAN | `make image-studio` |
+| [Clean up speech and generate music](docs/audio-studio.md) | DeepFilterNet, RNNoise and ACE-Step 1.5 | `make audio-studio` |
+| [Dictate in English](docs/dictation.md) | Voxtype and Whisper base.en | `make dictation` |
+
+For research and evaluation, the [Image Studio guide](docs/image-studio.md#install)
+also covers Qwen Image 2.1 Turbo and its license.
 
 ## Build from source
 
-On a Linux amd64 machine with the [build dependencies](docs/self-hosting.md#set-up-the-checkout)
-and about 50 GiB free, run these commands as a regular user for Desktop.
+On a Linux amd64 machine with the [build dependencies and free space](docs/self-hosting.md#set-up-the-checkout),
+run these commands as a regular user for Desktop.
 
 ```bash
 git clone https://github.com/vygandas/fancylinux.git
 cd fancylinux
 make test
-make prepare-base prepare prepare-obs
+make prepare-base
+make prepare prepare-obs prepare-artcraft
 make installer
 (cd .local/iso && sha256sum --check FancyLinux-*.iso.sha256)
 ```
@@ -90,5 +137,6 @@ recipients. Private changes can stay private. Contributions back to
 FancyLinux are welcome and voluntary.
 
 Third-party software, models and assets retain their respective licenses.
-Review the [packaging notes](docs/packages.md#future-release-channel)
-before redistributing an image.
+Review the [ArtCraft notices](docs/artcraft.md#updates-and-redistribution)
+and [packaging notes](docs/packages.md#future-release-channel) before
+redistributing an image.

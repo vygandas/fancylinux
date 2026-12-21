@@ -1,8 +1,12 @@
-# Chat and agent teams
+# Harness agent prototype
 
 [Overview](../README.md) · [Installed VM](installed-vm.md) · [Harness design](harness.md)
 
-**Fancy** is the OS orchestrator. Open **Harness** from the top bar or
+Harness is an unfinished experiment with local agents. These examples
+describe individual features under development. For a local coding
+session on Workstation, start with [OpenCode](opencode.md).
+
+**Fancy** routes requests inside the prototype. Open **Harness** from the top bar or
 choose **Chat with Fancy** in the **Super + Space** launcher. Start with
 an ordinary question. For example, try “How much disk space is free?”
 The answer uses the guest's own storage reading.

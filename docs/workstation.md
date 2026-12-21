@@ -3,6 +3,9 @@
 The workstation edition adds `fancylinux-devtools` to the installed system.
 Boot from the installed drive to use these tools. The USB live desktop
 and the core desktop edition omit the optional developer package.
+Both dev7 editions install [ArtCraft](artcraft.md) and [OBS Studio](obs.md)
+from the USB. Try the [first coding experiment](../README.md#try-a-local-coding-experiment)
+to test the local Node.js and OpenCode setup.
 
 | Included | How to use it |
 | --- | --- |
@@ -27,11 +30,11 @@ search command history. Both editions set 95% opacity while dragging and
 the lowest wobble preset on first login.
 
 Run `live/fancy-doctor` from the checkout or `fancy-doctor` on an installed
-dev6 Workstation. It checks the [additional Ubuntu packages](../live/workstation/packages.txt),
+dev6 or later Workstation. It checks the [additional Ubuntu packages](../live/workstation/packages.txt),
 compares selected settings locally and lists [optional commands](../live/workstation/optional.txt).
 It returns 1 for missing required packages. Custom settings and absent optional
 commands are informational. It does not launch the tools or print file contents.
-Codex, Claude, ArtCraft and the other optional tools still need separate installation.
+Codex, Claude and the other optional tools need separate installation.
 
 The [staging script](../scripts/stage-workstation.sh) uses an explicit list of
 reviewed templates. Edit those files in Git. Keep account settings, CLI sign-ins,
@@ -46,10 +49,9 @@ dependencies need the additional Ubuntu packages before upgrading devtools.
 
 ## Run a local coding session
 
-1. In **Harness → Models**, select a tested model or use Automatic. For
-   larger models see [optional model packs](model-packs.md).
-2. Run `fancy-code --check` for a local reply in a temporary project.
-3. Open **OpenCode (local)** for the starter folder
+1. Run `fancy-code --check` for a local reply in a temporary project.
+   Start with the bundled Qwen3 0.6B or add [larger models](model-packs.md).
+2. Open **OpenCode (local)** for the starter folder
    `~/Documents/Harness/Code`, or open a terminal in your own checkout
    and run `fancy-code`. The wrapper starts a private loopback model server
    and configures OpenCode for this session. Review proposed edits and
