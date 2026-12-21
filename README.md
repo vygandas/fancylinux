@@ -80,7 +80,15 @@ look through the [roadmap](TODO.md), or start with the
 
 ## License
 
-The project has not selected a license for its original code yet.
-Bundled software, models and assets retain their respective licenses.
+FancyLinux's original code is licensed under the
+[GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`).
+
+You may use and modify the code, including for commercial purposes.
+If you distribute a modified version of the covered software, you must
+license it under GPLv3 and make the corresponding source available to
+recipients. Private changes can stay private. Contributions back to
+FancyLinux are welcome and voluntary.
+
+Third-party software, models and assets retain their respective licenses.
 Review the [packaging notes](docs/packages.md#future-release-channel)
 before redistributing an image.

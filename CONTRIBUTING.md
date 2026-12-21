@@ -43,6 +43,12 @@ is needed. To run one test file, use a command such as
 | Functional and unit tests | [tests/](tests/) | [Test in an offline VM](docs/self-hosting.md#test-installation-and-first-boot) |
 | Guides and screenshots | [docs/](docs/README.md) | Check links, command examples and visible labels against the current build |
 
+## Licensing
+
+Submit original code under the project's [GPL-3.0-only license](LICENSE).
+When adding third-party material, identify its source and license and
+preserve the original notices.
+
 ## Submit a change
 
 1. Start a branch from `main`. Keep the change focused and explain what a
