@@ -1,0 +1,44 @@
+name: Bug report
+description: Report a build, boot, installation or desktop problem.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For vulnerabilities, follow [the private reporting instructions](https://github.com/vygandas/fancylinux/blob/main/SECURITY.md).
+        Remove account details, paths, device identifiers and tokens from logs.
+  - type: input
+    id: version
+    attributes:
+      label: Edition and version
+      description: Include the commit or Actions run if you know it.
+      placeholder: Workstation 0.1.0~dev6
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where did this happen?
+      options:
+        - Building from source
+        - GitHub Actions
+        - Live USB
+        - Installer
+        - Installed system
+        - Virtual machine
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include any relevant commands, hardware or VM settings, and whether you were offline.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      description: For boot problems, include the last visible message and whether safe graphics helped.
+    validations:
+      required: true

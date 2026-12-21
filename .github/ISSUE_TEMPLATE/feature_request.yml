@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an improvement to FancyLinux.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Describe a specific task and where the current workflow gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: How should it work?
+      description: Describe the outcome you would like and how you would check it.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: What constraints matter for this task?
+      description: Consider offline use, hardware, permissions and any workarounds you have tried.

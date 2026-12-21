@@ -1,12 +1,12 @@
-# Build FancyLinux on FancyLinux
+# Build FancyLinux on Linux
 
-[Development](development.md) · [Make targets](../Makefile) · [Recovery](recovery.md)
+[Overview](../README.md) · [GitHub Actions](#build-with-github-actions) · [Boot from USB](boot-usb.md) · [Make targets](../Makefile)
 
-The secondary PC can be your development machine once it runs FancyLinux.
-Keep a checkout in your home directory, make changes there, and try the
-result in a disposable guest. The build reads the project and pinned inputs.
-Your installed system, account, model library and running desktop stay in place.
-The same workflow runs on a stock Kubuntu 26.04 amd64 desktop.
+Use FancyLinux or Kubuntu 26.04 on an amd64 machine. To build just the
+installer, [set up the checkout](#set-up-the-checkout) and skip straight
+to [Make the installer](#make-the-installer). The build uses versioned files
+from this checkout and verified inputs. It leaves your installed desktop,
+accounts and disks in place.
 
 ## Set up the checkout
 
@@ -18,22 +18,23 @@ retained ISO, archive and preview disk takes additional space.
 ```bash
 sudo apt update
 sudo apt install git make curl ca-certificates python3 dpkg-dev apt-utils \
-  gnupg gpgv unzip xorriso squashfs-tools libgomp1 libstdc++6 libssl3t64
+  gnupg gpgv unzip xorriso squashfs-tools libgomp1 libstdc++6 libssl3t64 libvulkan1
 git clone https://github.com/vygandas/fancylinux.git
 cd fancylinux
 make test
-make prepare
 ```
 
 Only the prerequisite installation needs administrative privileges.
-`make prepare` downloads and verifies the Qwen3 0.6B model, CPU and Vulkan
-builds of llama.cpp, pinned Deep Agents wheels and [Source Record](obs.md).
-It uses `.local/`
-and `${XDG_CACHE_HOME:-$HOME/.cache}/fancylinux-live`. Keep both for offline
-builds. It does not install Python dependencies into the system interpreter.
-Run it again when the pinned inputs change.
+The tests for Zsh startup also need `zsh`, `zsh-autosuggestions` and
+`zsh-syntax-highlighting`. They skip automatically if these are missing.
 
 ## Build a change
+
+`make prepare` downloads and verifies the Qwen3 0.6B model, CPU and Vulkan
+builds of llama.cpp, pinned Deep Agents wheels and [Source Record](obs.md).
+It uses `.local/` and `${XDG_CACHE_HOME:-$HOME/.cache}/fancylinux-live`. Keep both for offline
+builds. It does not install Python dependencies into the system interpreter.
+Run it again when the pinned inputs change.
 
 Edit `live/`, `artwork/` or the staging scripts, then run these commands
 from the project root.
@@ -41,13 +42,15 @@ from the project root.
 ```bash
 export VERSION=0.1.0~dev6
 make test
-make smoke
+make prepare
 make packages
 make repo
 ```
 
-The [offscreen tests](development.md#testing-the-offline-assistant) use the
-installed desktop's Qt bindings. `make packages` builds five amd64 packages
+For UI changes, run the [offscreen tests](development.md#testing-the-offline-assistant)
+with `make smoke` after installing the Qt bindings.
+
+`make packages` builds five amd64 packages
 in `.local/packages/`. Inspect the result with
 `dpkg-deb --contents ".local/packages/fancylinux-desktop_${VERSION}_amd64.deb"`.
 The desktop, Harness and OBS integration use `VERSION`. The SDK and model have independent
@@ -68,34 +71,44 @@ SHA-256 digest together in your test notes.
 
 ## Make the installer
 
-Fetch the pinned [Kubuntu 26.04.1 amd64 image](https://cdimage.ubuntu.com/kubuntu/releases/26.04/release/)
-once. Skip the download if the file is already there.
+Run `make prepare-base` while online to fetch the pinned
+[Kubuntu 26.04.1 amd64 ISO](https://cdimage.ubuntu.com/kubuntu/releases/26.04/release/)
+into `.local/iso/`. It verifies the SHA-256 digest and extracts the stock
+`filesystem.squashfs` to `${XDG_CACHE_HOME:-$HOME/.cache}/fancylinux-live/`
+for offline package checks. Existing files are verified again. If a check
+fails, move the failed file aside and try again.
 
-```bash
-mkdir -p .local/iso
-base=kubuntu-26.04.1-desktop-amd64.iso
-curl -fL --retry 3 "https://cdimage.ubuntu.com/kubuntu/releases/26.04/release/$base" \
-  -o ".local/iso/$base"
-printf '%s  %s\n' 831e4d4bb85098339ba43d3502cd6619b27e76daf37246a084cd68a6413090b8 \
-  ".local/iso/$base" | sha256sum --check
-```
+Choose **one** edition. Run the preparation commands online. Once they
+succeed you can disconnect the network for the build and verification.
 
-To build the [workstation](workstation.md) used for the secondary PC,
-run `make prepare-workstation` while online after downloading the base ISO.
-This caches the [OBS packages](obs.md), [Ubuntu developer packages](dev-pack.md) and pinned tools.
-It checks an existing pack before reuse. Then disconnect the network to
-build and check the image. Pick a fresh version for each new ISO.
+### Desktop
 
 ```bash
 export VERSION=0.1.0~dev6
+make prepare-base
+make prepare prepare-obs
+make installer
+(cd .local/iso && sha256sum --check "FancyLinux-$VERSION.iso.sha256")
+```
+
+### Workstation
+
+The [Workstation](workstation.md) target also prepares the
+[Ubuntu developer packages](dev-pack.md) and pinned command-line tools.
+
+```bash
+export VERSION=0.1.0~dev6
+make prepare-base
+make prepare-workstation
 make workstation
 (cd .local/iso && sha256sum --check "FancyLinux-$VERSION.iso.sha256")
 make smoke-workstation
 ```
 
-For the core desktop, run `make prepare` and `make prepare-obs` while online.
-Then use `make installer` followed by the checksum command. Both editions use the
-same ISO filename pattern. For [local workstation updates](offline-updates.md)
+Both editions write `.local/iso/FancyLinux-$VERSION.iso` and its matching
+`.iso.sha256`. Pick a fresh version if that output already exists. Keep both
+files for the [VM test](#test-installation-and-first-boot) or follow the
+[USB guide](boot-usb.md). For [local Workstation updates](offline-updates.md)
 use `make workstation-repo` with a higher version.
 
 The [builder](../scripts/build-installer.sh) checks the base digest again,
@@ -103,6 +116,31 @@ builds its own packages and signed media archive from this checkout, then
 checks the rebuilt ISO. You can run this target without `make repo`. There
 are no host filesystem mounts or USB writes. The output checksum detects
 corruption. For distribution, authenticate the checksum separately.
+
+## Build with GitHub Actions
+
+Pull requests and pushes to `main` run [CI](../.github/workflows/ci.yml)
+without downloading an operating system or a model. Full ISO builds are manual.
+
+1. With repository write access, open [Actions → Installer images](https://github.com/vygandas/fancylinux/actions/workflows/images.yml)
+   and select **Run workflow**. Choose a trusted branch and either
+   `desktop` or `workstation`. Run the workflow twice to test both editions.
+2. Leave the upload option off for build verification alone. To download
+   the result, enable it before starting the run. Each ISO uses several GB
+   of [artifact storage](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+   and expires after one day. Check redistribution terms before sharing builds.
+3. Check the commit and SHA-256 in the successful run summary. If you enabled
+   uploads, download `FancyLinux-<edition>-<commit>`, extract the ZIP and
+   [check its contents](boot-usb.md#verify-the-iso) before booting.
+   For the VM launchers, put the extracted ISO and checksum together in
+   `.local/iso/` in your checkout.
+
+The [workflow](../.github/workflows/images.yml) builds on a fresh amd64
+runner. The builder checks BIOS and UEFI boot entries, the hybrid partition
+layout, the custom filesystem layer and the signed package archive.
+Desktop also exercises package installation and upgrades in a temporary
+directory. Workstation checks the ISO's offline installation plan and
+packaged tools. Test an actual boot and installation separately.
 
 ## Test installation and first boot
 

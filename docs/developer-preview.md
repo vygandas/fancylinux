@@ -2,9 +2,11 @@
 
 [Overview](../README.md) · [Workstation](workstation.md) · [Build on Linux](self-hosting.md) · [Recovery](recovery.md) · [Updates](packages.md)
 
-The **secondary PC** runs FancyLinux on a Ryzen 7 2700X with 32 GB of RAM
-and a GeForce RTX 2070 SUPER. You can [build on FancyLinux](self-hosting.md)
-and test in a VM before installing on physical hardware.
+For a first boot, follow the [USB and installation guide](boot-usb.md)
+or try the installer in [QEMU](self-hosting.md#test-installation-and-first-boot)
+or [VirtualBox](#test-in-virtualbox-first). The results below cover specific
+preview builds. The physical test PC has a Ryzen 7 2700X, 32 GB of RAM
+and a GeForce RTX 2070 SUPER.
 
 ## What's in this image
 
@@ -15,6 +17,11 @@ packages and their Ubuntu dependencies. The workstation edition adds a
 sixth package for development tools. The live user and
 live session launcher stay on the media. The installed account belongs to
 the sudo group. Automatic login is off by default.
+
+**The current dev6 preview** adds [Workstation terminal defaults](workstation.md#workstation-defaults-in-dev6),
+extra OBS plugins and a [new recording layout](obs.md#recording-projects).
+For a new build, use its own checksum. The digests below refer to earlier
+builds on the development machine.
 
 **Workstation dev5** is `FancyLinux-0.1.0~dev5.iso` (6,713,180,160 bytes).
 The local 16 December build has SHA-256
@@ -51,7 +58,7 @@ The clients require separate installation and online sign-in.
 See the [live desktop](images/preview-live.png) and the
 [offline installer](images/preview-installer.png) running in VirtualBox.
 
-This is a local development build. The media uses a disposable signing key.
+These are development builds. The media uses a disposable signing key.
 Its checksum detects transfer errors. Verify the source of the ISO separately.
 No public FancyLinux repository, production signing key or domain configuration
 is included. [ArtCraft](artcraft.md) and other [planned apps](../TODO.md#preinstalled-apps)
@@ -80,7 +87,7 @@ are future additions.
 | Workstation dev4 ISO | The signed 52-package offline plan and binary checks passed. All five FancyLinux packages matched the update archive. The GPU check also passed using the base image's Mesa 26.0.8 NVK library with the running PC's kernel. |
 | Workstation dev5 ISO | The signed 64-package offline plan passed. All six FancyLinux packages matched the update archive. OBS loaded all three filters and produced separate desktop and camera files with synthetic inputs. |
 
-A fresh offline dev5 installation, Secure Boot and sustained GPU performance
+A fresh offline dev6 installation, Secure Boot and sustained GPU performance
 under a creative workload still need separate testing.
 
 ## Test in VirtualBox first
@@ -89,7 +96,7 @@ From the repository root on Windows, with the ISO and the matching
 `.iso.sha256` file under `.local/iso/`, run the following in PowerShell.
 
 ```powershell
-$guest = .\scripts\start-installer.ps1 -Name FancyLinux-Installer-check -Iso 'FancyLinux-0.1.0~dev5.iso'
+$guest = .\scripts\start-installer.ps1 -Name FancyLinux-Installer-check -Iso 'FancyLinux-0.1.0~dev6.iso'
 $guest
 ```
 
@@ -101,32 +108,9 @@ QEMU. Both tests keep the installer away from physical storage.
 
 ## Prepare the secondary PC
 
-1. Back up the secondary PC and check that you can restore the backup.
-   Have a separate recovery drive ready. Use a spare SSD and disconnect any
-   other data drives before installation. Verify the ISO digest against
-   the build record. Use only a `FancyLinux-<version>.iso` created by
-   [build-installer.sh](../scripts/build-installer.sh).
-2. Write the full image with a USB imaging utility to an expendable stick
-   with enough capacity. The current build fits on an 8 GB stick. Imaging
-   erases that stick. Check the target by model and capacity before writing.
-3. On the secondary PC, use the one-time UEFI boot menu and select the
-   USB stick. Choose **Try or Install FancyLinux Developer Preview**.
-   If the display stays black, retry with **FancyLinux (safe graphics)**.
-   Check the display, keyboard, mouse, storage and network hardware in the
-   live desktop. Disconnect networking to test the offline path.
-4. Choose **Install**, check language and keyboard, and use the normal package
-   selection. Check the destination SSD by model and size again. Only use
-   whole-disk erase on an empty or backed-up drive you intend to replace.
-   Stop if you cannot identify the target.
-5. For [snapshot recovery](recovery.md), use Btrfs with no swap.
-   Choose encryption to enable LUKS2 for the data volume. Keep its unique
-   passphrase somewhere safe off-device. EFI and the separate boot partition
-   remain unencrypted. Create your own account with a different password.
-   Review the final list of disk changes before confirming.
-6. Remove installation media when prompted and start from the SSD. The
-   first entry on the installed boot menu can say **Kubuntu GNU/Linux**.
-   Some installer slides and the boot logo also retain Kubuntu branding.
-   Verify unlock, login, screen lock and restart. Keep the USB for recovery.
+Follow the [USB guide](boot-usb.md) to verify the matching checksum,
+write and validate the stick, test the live session and install on a spare
+drive. Back up the PC first and keep a separate recovery drive available.
 
 ## First boot and updates
 

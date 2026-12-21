@@ -5,3 +5,11 @@
 *.raw
 *.vhdx
 __pycache__/
+*.iso.sha256
+*.iso.part
+*.deb
+*.qcow2
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
