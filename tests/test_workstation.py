@@ -44,6 +44,9 @@ class WorkstationDefaults(unittest.TestCase):
                          and Path("/usr/share/zsh-syntax-highlighting").exists(), "needs workstation Zsh")
     def test_zsh_startup(self):
         with tempfile.TemporaryDirectory() as home:
+            # Use the distro's functions only. Runner-specific completions in
+            # /usr/local can trigger an interactive compaudit prompt in CI.
+            Path(home, ".zshenv").write_text("fpath=(${(M)fpath:#/usr/share/zsh/functions/*})\n")
             shutil.copy(DEFAULTS / "zshrc", Path(home) / ".zshrc")
             result = subprocess.run(["zsh", "-ic", """
                 [[ $path[1] == $HOME/.local/bin && ${#path} -eq 3 ]] &&
