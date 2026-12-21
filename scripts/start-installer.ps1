@@ -2,9 +2,9 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('(?-i)\AFancyLinux-Installer-[a-zA-Z0-9][a-zA-Z0-9_-]*\z')]
-    [string]$Name = 'FancyLinux-Installer-dev6',
+    [string]$Name = 'FancyLinux-Installer-dev7',
     [ValidateNotNullOrEmpty()]
-    [string]$Iso = 'FancyLinux-0.1.0~dev6.iso'
+    [string]$Iso = 'FancyLinux-0.1.0~dev7.iso'
 )
 
 $ErrorActionPreference = 'Stop'

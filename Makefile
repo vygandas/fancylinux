@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
 
-VERSION ?= 0.1.0~dev6
+VERSION ?= 0.1.0~dev7
 SESSION ?=
 # Pass the literal values to the scripts, which validate them before use.
 override VERSION := $(value VERSION)
@@ -12,7 +12,7 @@ export VERSION SESSION
 .PHONY: audio-studio smoke-audio
 .PHONY: image-studio image-studio-research smoke-image
 .PHONY: help prepare-base prepare test smoke benchmark-gpu packages repo installer preview boot
-.PHONY: prepare-obs prepare-workstation workstation workstation-repo smoke-workstation
+.PHONY: prepare-artcraft prepare-obs prepare-workstation workstation workstation-repo smoke-workstation
 help:
 	@printf '%s\n' \
 	  'FancyLinux · run from a Linux amd64 checkout as a regular user' \
@@ -24,6 +24,7 @@ help:
 	  '  make smoke-image   verify local generation, edits, cutouts and upscaling' \
 	  '  make prepare-base   verify and cache the Kubuntu ISO and filesystem' \
 	  '  make prepare    cache assistant dependencies and Source Record' \
+	  '  make prepare-artcraft    cache Studio, Launcher, 17 apps and their Ubuntu dependencies' \
 	  '  make prepare-obs    cache Ubuntu OBS packages for both installers' \
 	  '  make test       run shell syntax checks and unit tests' \
 	  '  make smoke      exercise the Qt interfaces offscreen after prepare' \
@@ -52,7 +53,11 @@ prepare:
 prepare-obs:
 	if [[ -d .local/obs-pack ]]; then bash scripts/prepare-dev-pack.sh --obs --check; else bash scripts/prepare-dev-pack.sh --obs; fi
 
-prepare-workstation: prepare prepare-obs
+prepare-artcraft:
+	bash scripts/prepare-artcraft.sh --prepare
+	if [[ -d .local/artcraft-runtime ]]; then bash scripts/prepare-dev-pack.sh --artcraft --check; else bash scripts/prepare-dev-pack.sh --artcraft; fi
+
+prepare-workstation: prepare prepare-obs prepare-artcraft
 	bash scripts/build-devtools.sh --prepare
 	if [[ -d .local/dev-pack ]]; then bash scripts/prepare-dev-pack.sh --check; else bash scripts/prepare-dev-pack.sh; fi
 

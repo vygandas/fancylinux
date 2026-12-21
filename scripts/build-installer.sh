@@ -4,7 +4,7 @@ set -euo pipefail
 umask 022
 export LC_ALL=C
 project=$(cd "$(dirname "$0")/.." && pwd)
-version=${1-0.1.0~dev6}
+version=${1-0.1.0~dev7}
 workstation=${FANCY_WORKSTATION:-0}
 [[ $workstation == 0 || $workstation == 1 ]] || exit 1
 [[ $# -le 1 && "$version" =~ ^[0-9][a-zA-Z0-9.~+-]*$ && $(id -u) != 0 ]] || {
@@ -58,6 +58,7 @@ for deb in debs/fancylinux-{desktop,harness,model,sdk}_*.deb; do dpkg-deb -x "$d
 install -Dm755 "$project/live/start-session.sh" layer/usr/libexec/start-kubuntu-live-env
 rm layer/etc/xdg/autostart/org.fancylinux.Harness.desktop
 python3 "$project/scripts/configure-installer.py" stock.squashfs "$version"
+unsquashfs -cat stock.squashfs var/lib/dpkg/status > base.status
 # Release intermediate copies before assembling the multi-gigabyte ISO.
 rm -rf -- stock.squashfs debs
 layer=casper/filesystem.fancy.squashfs
@@ -104,6 +105,7 @@ cmp boot/grub/loopback.cfg check-loopback.cfg
 cmp md5sum.txt check-md5
 diff -qr fancylinux check-archive
 gpgv --keyring "$work/check-archive/fancylinux-archive-keyring.gpg" check-archive/dists/resolute/InRelease
+bash "$project/tests/smoke-artcraft.sh" "$work/check-archive" "$work/base.status"
 sha256sum "$name" > digest
 mv -nT "$name" "$out.part"
 [[ ! -e "$name" ]]

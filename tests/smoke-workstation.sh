@@ -3,7 +3,7 @@
 set -euo pipefail
 export LC_ALL=C
 project=$(cd "$(dirname "$0")/.." && pwd)
-iso=${1:-$project/.local/iso/FancyLinux-0.1.0~dev6.iso}
+iso=${1:-$project/.local/iso/FancyLinux-0.1.0~dev7.iso}
 [[ $# -le 1 && -f "$iso" && $(id -u) != 0 ]] || {
     echo 'Usage as a regular user: bash tests/smoke-workstation.sh [LOCAL_ISO]' >&2
     exit 1
@@ -57,6 +57,10 @@ fi
 extras=()
 if dpkg --compare-versions "$(cat media/workstation)" ge 0.1.0~dev6; then
     mapfile -t extras < "$project/live/workstation/packages.txt"
+fi
+if dpkg --compare-versions "$(cat media/workstation)" ge 0.1.0~dev7; then
+    cmp "$project/scripts/artcraft.lock" media/artcraft.lock
+    requested+=(fancylinux-artcraft)
 fi
 apt-get --simulate --no-install-recommends --no-remove install "${requested[@]}" > plan
 mapfile -t packages < <(awk '/^Inst / {print $2}' plan)

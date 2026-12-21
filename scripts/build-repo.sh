@@ -64,6 +64,9 @@ include_pack() {
 }
 if [[ $media == 1 ]]; then
     include_pack obs-pack --obs
+    include_pack artcraft-runtime --artcraft
+    bash "$project/scripts/prepare-artcraft.sh" --stage pool/artcraft
+    install -m644 "$project/scripts/artcraft.lock" .
     if [[ $workstation == 1 ]]; then include_pack dev-pack; fi
 fi
 dpkg-scanpackages --multiversion --hash sha256 pool > "$index/Packages"

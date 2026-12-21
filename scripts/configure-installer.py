@@ -61,7 +61,7 @@ btrfsSubvolumes:
 btrfsSwapSubvol: /@swap
 """)
 edit("etc/calamares/modules/welcome.conf", [
-    ("requiredStorage:    8", "requiredStorage:    24"),
+    ("requiredStorage:    8", "requiredStorage:    32"),
     ("requiredRam:        0.5", "requiredRam:        4"),
 ])
 edit("etc/calamares/branding/kubuntu/branding.desc", [

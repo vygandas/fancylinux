@@ -11,7 +11,7 @@ body:
     attributes:
       label: Edition and version
       description: Include the commit or Actions run if you know it.
-      placeholder: Workstation 0.1.0~dev6
+      placeholder: Workstation 0.1.0~dev7
     validations:
       required: true
   - type: dropdown

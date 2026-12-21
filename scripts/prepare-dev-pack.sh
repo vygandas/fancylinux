@@ -7,11 +7,14 @@ fail() { echo "$*" >&2; exit 1; }
 project=$(cd "$(dirname "$0")/.." && pwd -P)
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/fancylinux-live"
 pack_name=dev-pack
-if [[ ${1-} == --obs ]]; then pack_name=obs-pack; shift; fi
+case ${1-} in
+    --obs) pack_name=obs-pack; shift ;;
+    --artcraft) pack_name=artcraft-runtime; shift ;;
+esac
 out="$project/.local/$pack_name"
 mode=prepare
 if [[ ${1-} == --check ]]; then mode=check; shift; fi
-[[ $# -le 1 && ${1-} != -* ]] || fail "Usage: $0 [--obs] [--check] [BASE_SQUASHFS]"
+[[ $# -le 1 && ${1-} != -* ]] || fail "Usage: $0 [--obs | --artcraft] [--check] [BASE_SQUASHFS]"
 [[ $EUID != 0 && $(uname -sm) == 'Linux x86_64' ]] || fail 'Use an unprivileged Linux amd64 account.'
 if [[ $mode == check ]]; then
     [[ -d "$out/debs" && ! -L "$out" && ! -L "$out/debs" ]] || fail "Prepare $pack_name first. See docs/self-hosting.md."
@@ -99,7 +102,10 @@ for suite in resolute resolute-updates resolute-security; do
     done
 done
 apt-get -qq update
-if [[ $pack_name == obs-pack ]]; then
+if [[ $pack_name == artcraft-runtime ]]; then
+    # Studio uses GTK WebKit. Kubuntu already provides the other direct dependencies.
+    requested=(libwebkit2gtk-4.1-0)
+elif [[ $pack_name == obs-pack ]]; then
     # obs-plugins is only a recommendation and the installer skips recommends.
     requested=(obs-studio obs-plugins obs-stroke-glow-shadow obs-advanced-masks)
 else
