@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Install ArtCraft
+Comment=Download or update the creative apps from ArtCraft
+Exec=/usr/bin/fancy-install-artcraft --menu
+Icon=applications-graphics
+Terminal=true
+Categories=Graphics;AudioVideo;
+Keywords=PhotoCraft;FilmCraft;ArtCraft;Studio;

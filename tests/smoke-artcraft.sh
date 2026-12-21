@@ -7,7 +7,6 @@ export LC_ALL=C
     exit 1
 }
 project=$(cd "$(dirname "$0")/.." && pwd)
-cmp "$project/scripts/artcraft.lock" "$1/artcraft.lock"
 work=$(mktemp -d /tmp/fancy-artcraft.XXXXXXXX)
 trap 'rm -rf -- "$work"' EXIT
 ln -s "$(realpath "$1")" "$work/media"
@@ -37,37 +36,34 @@ Components: main
 Architectures: amd64
 Signed-By: $work/media/fancylinux-archive-keyring.gpg
 EOF_APT
-requested=(fancylinux-harness fancylinux-obs fancylinux-artcraft)
+requested=(fancylinux-harness fancylinux-obs libwebkit2gtk-4.1-0)
 if [[ -f media/workstation ]]; then requested+=(fancylinux-devtools); fi
-[[ $(wc -l < media/artcraft.lock) == 19 && $(cut -d' ' -f1 media/artcraft.lock | sort -u | wc -l) == 19 ]] || {
-    echo 'Expected Studio, Launcher and all 17 Craft apps.' >&2; exit 1
-}
 apt-get -qq update
-apt-get --simulate --no-install-recommends --no-remove install "${requested[@]}" > plan
-awk '/^Inst / {sub(/:amd64$/, "", $2); sub(/^\(/, "", $3); print $2 "=" $3}' plan > selected
+apt-get -s --no-install-recommends --no-remove install "${requested[@]}" > plan
+grep -E '^Inst libwebkit2gtk-4\.1-0(:amd64)? ' plan
+[[ ! -e media/pool/artcraft && ! -e media/artcraft.lock ]]
+dpkg-deb -x media/pool/main/fancylinux-desktop_*_amd64.deb root
+src="$project/live/artcraft"
+dir="$work/root/usr/share/fancylinux/artcraft"
+for file in packages.txt artcraft.gpg artcraft.sources; do cmp "$src/$file" "$dir/$file"; done
+cmp "$src/InstallArtCraft.desktop" root/usr/share/applications/InstallArtCraft.desktop
+cmp "$src/fancy-install-artcraft" root/usr/bin/fancy-install-artcraft
+test -x root/usr/bin/fancy-install-artcraft
+mapfile -t apps < "$dir/packages.txt"
+[[ ${#apps[@]} == 19 ]]
+for app in "${apps[@]}"; do
+    if grep -Fxq "Package: $app" media/dists/resolute/main/binary-amd64/Packages; then
+        echo "Unexpected vendor package on the ISO: $app" >&2
+        exit 1
+    fi
+done
+echo 'PASS: offline install plan, ArtCraft setup and WebKit runtime, no bundled ArtCraft apps'
 
-expect_file() {
-    grep -Fxq "$1" files || { echo "Missing or incorrect permissions in $deb: $1" >&2; exit 1; }
-}
-while read -r name version digest size url; do
-    grep -Fx "$name=$version" selected || { echo "Missing from offline plan: $name=$version" >&2; exit 1; }
-    deb="media/pool/artcraft/${url##*/}"
-    [[ -f $deb && ! -L $deb && $(stat -c %s "$deb") == "$size" ]] || {
-        echo "Missing or unexpected file size: $deb" >&2; exit 1
-    }
-    printf '%s  %s\n' "$digest" "$deb" | sha256sum --check --quiet
-    # Stream one listing at a time instead of unpacking another 4.4 GiB.
-    dpkg-deb --contents "$deb" | awk '$1 ~ /^-/ && $3 > 0 {
-        sub(/^\.\//, "", $6); print substr($1, 8, 3), $6
-    }' > files
-    bin=$name
-    desktop=ai.storyteller.$name
-    case $name in
-        art-craft) bin=artcraft; desktop=ArtCraft ;;
-        artcraft-launcher) expect_file 'r-x usr/bin/craft-ai-mcp' ;;
-        *) expect_file "r-x usr/bin/$name-cli" ;;
-    esac
-    expect_file "r-x usr/bin/$bin"
-    expect_file "r-- usr/share/applications/$desktop.desktop"
-done < media/artcraft.lock
-echo 'PASS: signed offline install plan, checksums and desktop entries for all 19 ArtCraft packages'
+# Only CI opts into the live feed. Never install vendor code on the builder.
+if [[ ${FANCY_CHECK_ARTCRAFT_FEED:-0} == 1 ]]; then
+    sed "s@/usr/share/fancylinux/artcraft/@$dir/@" "$dir/artcraft.sources" > etc/sources.list.d/artcraft.sources
+    apt-get -qq update
+    apt-get -s --no-install-recommends --no-remove install "${requested[@]}" "${apps[@]}" > online
+    for app in "${apps[@]}"; do grep -E "^Inst $app(:amd64)? " online; done
+    echo 'PASS: signed upstream APT feed resolves all 19 apps with this edition'
+fi

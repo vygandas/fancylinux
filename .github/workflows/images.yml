@@ -7,13 +7,14 @@ on:
       edition:
         description: Installer edition
         required: true
-        default: desktop
+        default: both
         type: choice
         options:
+          - both
           - desktop
           - workstation
-      upload:
-        description: Upload the ISO for one day only if cleared for redistribution (see docs/artcraft.md)
+      draft:
+        description: Create a GitHub prerelease draft after both builds on main
         type: boolean
         default: false
 
@@ -22,10 +23,16 @@ permissions:
 
 jobs:
   build:
+    name: Build ${{ matrix.edition }}
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ${{ inputs.edition == 'both' && fromJSON('["desktop","workstation"]') || fromJSON(format('["{0}"]', inputs.edition)) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 90
     env:
-      EDITION: ${{ inputs.edition }}
+      EDITION: ${{ matrix.edition }}
+      FANCY_CHECK_ARTCRAFT_FEED: '1'
       FANCY_DESKTOP_APPS: '0'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,33 +75,72 @@ jobs:
           (cd .local/iso && sha256sum --check FancyLinux-*.iso.sha256)
 
       - name: Check the signed package install and upgrade path
-        if: inputs.edition == 'desktop'
+        if: matrix.edition == 'desktop'
         run: bash tests/smoke-packages.sh
       - name: Check the offline install plan and packaged workstation tools
-        if: inputs.edition == 'workstation'
+        if: matrix.edition == 'workstation'
         run: make smoke-workstation
 
-      - name: Record the build and stage only the installer pair
+      - name: Reconstruct the release ISO and compare every byte
         run: |
-          mkdir dist
-          mv .local/iso/FancyLinux-*.iso{,.sha256} dist/
+          version=$(sed -n 's/^VERSION ?= //p' Makefile)
+          tag="v${version/\~/-}"
+          iso=".local/iso/FancyLinux-$version.iso"
+          base=.local/iso/kubuntu-26.04.1-desktop-amd64.iso
+          python3 scripts/release-image.py "$EDITION" "$tag" "$base" "$iso" dist
+          stem="FancyLinux-${tag#v}-$EDITION-amd64"
+          python3 scripts/make-sources.py "$iso" > "dist/$stem-sources.tsv"
+          # Test in a separate folder so neither ISO can enter the upload.
+          mkdir verify
+          ln "$base" "dist/$stem.pyz" verify/
+          python3 "verify/$stem.pyz"
+          (cd verify && sha256sum --check "../dist/$stem.sha256")
+          cmp "$iso" "verify/$stem.iso"
           {
             echo "### FancyLinux $EDITION · amd64"
-            echo "Built from $GITHUB_SHA"
+            echo "Verified the offline install plan, ArtCraft feed and reconstructed ISO from $GITHUB_SHA."
             echo
-            echo "Verified ArtCraft Studio, Launcher and all 17 Craft apps in the offline installation plan."
-            echo
-            echo 'SHA-256'
             echo '~~~'
-            cat dist/*.iso.sha256
+            cat "dist/$stem.sha256"
             echo '~~~'
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload the preview ISO and checksum
-        if: inputs.upload
+      - name: Upload the installer download, checksums and package sources
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: FancyLinux-${{ inputs.edition }}-${{ github.sha }}
-          path: dist/
+          name: FancyLinux-${{ matrix.edition }}-${{ github.sha }}
+          path: |
+            dist/*.pyz
+            dist/*.sha256
+            dist/*-sources.tsv
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
+
+  draft:
+    if: inputs.draft && inputs.edition == 'both' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Stage verified assets for release notes and review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^VERSION ?= //p' Makefile)
+          tag="v${version/\~/-}"
+          mkdir downloads
+          for edition in desktop workstation; do
+            gh run download "$GITHUB_RUN_ID" -n "FancyLinux-$edition-$GITHUB_SHA" -D downloads
+            stem="FancyLinux-${tag#v}-$edition-amd64"
+            (cd downloads && head -n 1 "$stem.sha256" | sha256sum --check)
+            test -s "downloads/$stem-sources.tsv"
+          done
+          gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" \
+            --title "FancyLinux ${tag#v}" --notes "Tested editions and checksums from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            downloads/*.pyz downloads/*.sha256 downloads/*-sources.tsv

@@ -6,7 +6,7 @@ export LC_ALL=C TZ=UTC
 # A fixed epoch also keeps the unchanged model/SDK packages byte-identical.
 export SOURCE_DATE_EPOCH=1767225600
 project=$(cd "$(dirname "$0")/.." && pwd)
-version=${2-0.1.0~dev7}
+version=${2-0.1.0~dev8}
 if [[ $# -lt 1 || $# -gt 2 || -z "$1" || ! "$version" =~ ^[0-9][a-zA-Z0-9.~+-]*$ ]]; then
     echo "Usage: $0 OUTPUT_DIRECTORY [VERSION]" >&2
     exit 1

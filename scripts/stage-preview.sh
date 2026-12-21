@@ -59,3 +59,9 @@ menu="$root/usr/share/plasma/plasmoids/org.fancylinux.menu/contents/ui/main.qml"
 sed -i '/label: "Settings"/i\                { label: "Updates", app: "org.fancylinux.Updates" },' "$menu"
 grep -q 'org.fancylinux.Updates' "$menu"
 printf '%s\n' "$2" > "$root/usr/share/fancylinux/version"
+
+# Keep the scoped vendor key and the installer in the desktop package.
+craft="$project/live/artcraft"
+install -Dm755 "$craft/fancy-install-artcraft" "$root/usr/bin/fancy-install-artcraft"
+install -Dm644 "$craft/InstallArtCraft.desktop" "$root/usr/share/applications/InstallArtCraft.desktop"
+install -Dm644 -t "$root/usr/share/fancylinux/artcraft" "$craft"/{packages.txt,artcraft.sources,artcraft.gpg}

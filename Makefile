@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
 
-VERSION ?= 0.1.0~dev7
+VERSION ?= 0.1.0~dev8
 SESSION ?=
 # Pass the literal values to the scripts, which validate them before use.
 override VERSION := $(value VERSION)
@@ -24,7 +24,7 @@ help:
 	  '  make smoke-image   verify local generation, edits, cutouts and upscaling' \
 	  '  make prepare-base   verify and cache the Kubuntu ISO and filesystem' \
 	  '  make prepare    cache assistant dependencies and Source Record' \
-	  '  make prepare-artcraft    cache Studio, Launcher, 17 apps and their Ubuntu dependencies' \
+	  '  make prepare-artcraft    cache the Ubuntu libraries used by ArtCraft' \
 	  '  make prepare-obs    cache Ubuntu OBS packages for both installers' \
 	  '  make test       run shell syntax checks and unit tests' \
 	  '  make smoke      exercise the Qt interfaces offscreen after prepare' \
@@ -54,7 +54,6 @@ prepare-obs:
 	if [[ -d .local/obs-pack ]]; then bash scripts/prepare-dev-pack.sh --obs --check; else bash scripts/prepare-dev-pack.sh --obs; fi
 
 prepare-artcraft:
-	bash scripts/prepare-artcraft.sh --prepare
 	if [[ -d .local/artcraft-runtime ]]; then bash scripts/prepare-dev-pack.sh --artcraft --check; else bash scripts/prepare-dev-pack.sh --artcraft; fi
 
 prepare-workstation: prepare prepare-obs prepare-artcraft
@@ -63,7 +62,7 @@ prepare-workstation: prepare prepare-obs prepare-artcraft
 
 test:
 	@for script in live/*.sh; do sh -n "$$script"; done
-	@for script in scripts/*.sh tests/*.sh live/image-studio/launcher live/audio-studio/bin/ace-step-ui live/audio-studio/studio-start live/fancy-check; do bash -n "$$script"; done
+	@for script in scripts/*.sh tests/*.sh live/image-studio/launcher live/audio-studio/bin/ace-step-ui live/audio-studio/studio-start live/fancy-check live/artcraft/fancy-install-artcraft; do bash -n "$$script"; done
 	python3 -B -m unittest discover -s tests -v
 
 smoke:

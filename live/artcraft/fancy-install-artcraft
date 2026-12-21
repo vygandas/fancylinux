@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Use only the vendor's signed stable feed, without enabling it for system updates.
+set -euo pipefail
+export LC_ALL=C PATH=/usr/sbin:/usr/bin:/sbin:/bin
+if [[ ${1-} == --menu && $# == 1 ]]; then
+    echo "Install or update 19 apps from getartcraft.com (about 2.2 GB on first install)."
+    result=0
+    sudo /usr/bin/fancy-install-artcraft || result=$?
+    if (( result )); then echo 'Check your connection and free space, then try again.'; fi
+    read -r -p 'Press Enter to close.' || true
+    exit "$result"
+fi
+[[ $EUID == 0 && ( $# == 0 || ( $# == 1 && $1 == --installer ) ) ]] || {
+    echo 'Usage: sudo fancy-install-artcraft' >&2
+    exit 1
+}
+dir=/usr/share/fancylinux/artcraft
+mapfile -t apps < "$dir/packages.txt"
+[[ ${#apps[@]} == 19 ]]
+for app in "${apps[@]}"; do [[ $app =~ ^[a-z][a-z0-9-]+$ ]]; done
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+chmod 0755 "$work"
+mkdir -p "$work/lists/partial"
+apt=(apt-get -o "Dir::Etc::sourcelist=$dir/artcraft.sources" -o Dir::Etc::sourceparts=-
+    -o "Dir::State::lists=$work/lists" -o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache=
+    -o Acquire::Languages=none -o APT::Update::Error-Mode=any
+    -o Acquire::Retries=1 -o Acquire::https::Timeout=15)
+# During installation only the download may time out. Never interrupt dpkg.
+install=(-y --no-install-recommends --no-remove install "${apps[@]}")
+if [[ ${1-} == --installer ]]; then
+    if ! timeout 50 "${apt[@]}" update ||
+       ! timeout 900 "${apt[@]}" --download-only "${install[@]}"; then
+        echo 'ArtCraft download deferred. Open Install ArtCraft after connecting.' >&2
+        exit 0
+    fi
+    "${apt[@]}" --no-download "${install[@]}"
+else
+    "${apt[@]}" update
+    "${apt[@]}" "${install[@]}"
+fi
+for app in "${apps[@]}"; do
+    [[ $(dpkg-query -W -f='${db:Status-Status}' "$app") == installed ]]
+    case $app in
+        art-craft) test -x /usr/bin/artcraft; test -s /usr/share/applications/ArtCraft.desktop ;;
+        *) test -x "/usr/bin/$app"; test -s "/usr/share/applications/ai.storyteller.$app.desktop" ;;
+    esac
+done
+echo 'ArtCraft Studio, Launcher and all 17 Craft apps are installed.'
