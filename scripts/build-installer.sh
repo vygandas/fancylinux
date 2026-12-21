@@ -58,9 +58,12 @@ for deb in debs/fancylinux-{desktop,harness,model,sdk}_*.deb; do dpkg-deb -x "$d
 install -Dm755 "$project/live/start-session.sh" layer/usr/libexec/start-kubuntu-live-env
 rm layer/etc/xdg/autostart/org.fancylinux.Harness.desktop
 python3 "$project/scripts/configure-installer.py" stock.squashfs "$version"
+# Release intermediate copies before assembling the multi-gigabyte ISO.
+rm -rf -- stock.squashfs debs
 layer=casper/filesystem.fancy.squashfs
 mksquashfs layer "$layer" -noappend -all-root -no-xattrs -quiet -no-progress -processors 6 -comp zstd
 unsquashfs -cat "$layer" etc/calamares/settings.conf | cmp - layer/etc/calamares/settings.conf
+rm -rf -- layer
 
 # Keep upstream's signed EFI boot files, BIOS entry and safe graphics mode.
 for config in grub.cfg loopback.cfg; do
@@ -83,6 +86,7 @@ xorriso -report_about WARNING -indev base.iso -outdev "$name" \
     -map boot/grub/loopback.cfg /boot/grub/loopback.cfg \
     -map md5sum.txt /md5sum.txt \
     -boot_image any replay -commit -end
+rm -- base.iso
 
 # Re-open the image, check hybrid boot structures and all new content.
 xorriso -report_about WARNING -osirrox on -indev "$name" \
@@ -101,7 +105,8 @@ cmp md5sum.txt check-md5
 diff -qr fancylinux check-archive
 gpgv --keyring "$work/check-archive/fancylinux-archive-keyring.gpg" check-archive/dists/resolute/InRelease
 sha256sum "$name" > digest
-( set -C; cat "$name" > "$out.part" )
+mv -nT "$name" "$out.part"
+[[ ! -e "$name" ]]
 mv -nT "$out.part" "$out"
 [[ ! -e "$out.part" ]]
 ( cd "$dir"; sha256sum --check "$work/digest" )

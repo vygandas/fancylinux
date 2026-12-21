@@ -11,7 +11,7 @@ export VERSION SESSION
 .PHONY: dictation
 .PHONY: audio-studio smoke-audio
 .PHONY: image-studio image-studio-research smoke-image
-.PHONY: help prepare test smoke benchmark-gpu packages repo installer preview boot
+.PHONY: help prepare-base prepare test smoke benchmark-gpu packages repo installer preview boot
 .PHONY: prepare-obs prepare-workstation workstation workstation-repo smoke-workstation
 help:
 	@printf '%s\n' \
@@ -22,6 +22,7 @@ help:
 	  '  make image-studio  install local thumbnail tools, ComfyUI and agent skills' \
 	  '  make image-studio-research  also install research-only Qwen Image 2.1 Turbo' \
 	  '  make smoke-image   verify local generation, edits, cutouts and upscaling' \
+	  '  make prepare-base   verify and cache the Kubuntu ISO and filesystem' \
 	  '  make prepare    cache assistant dependencies and Source Record' \
 	  '  make prepare-obs    cache Ubuntu OBS packages for both installers' \
 	  '  make test       run shell syntax checks and unit tests' \
@@ -39,6 +40,9 @@ help:
 	  'Pass the same VERSION to the build and preview. See docs/self-hosting.md.'
 
 # Downloads are explicit. Rebuilding packages and media works offline.
+prepare-base:
+	bash scripts/prepare-base.sh
+
 prepare:
 	bash scripts/prepare-assistant.sh
 	bash scripts/prepare-deepagents.sh
@@ -53,6 +57,7 @@ prepare-workstation: prepare prepare-obs
 	if [[ -d .local/dev-pack ]]; then bash scripts/prepare-dev-pack.sh --check; else bash scripts/prepare-dev-pack.sh; fi
 
 test:
+	@for script in live/*.sh; do sh -n "$$script"; done
 	@for script in scripts/*.sh tests/*.sh live/image-studio/launcher live/audio-studio/bin/ace-step-ui live/audio-studio/studio-start live/fancy-check; do bash -n "$$script"; done
 	python3 -B -m unittest discover -s tests -v
 
