@@ -105,6 +105,15 @@ cmp boot/grub/loopback.cfg check-loopback.cfg
 cmp md5sum.txt check-md5
 diff -qr fancylinux check-archive
 gpgv --keyring "$work/check-archive/fancylinux-archive-keyring.gpg" check-archive/dists/resolute/InRelease
+# Both editions ship the tray widget in the live session and in the
+# desktop package that Calamares installs. Check the files from the ISO.
+banners=usr/share/plasma/plasmoids/org.fancylinux.notifications
+dpkg-deb -x check-archive/pool/main/fancylinux-desktop_*_amd64.deb check-desktop
+for file in metadata.json contents/ui/{main.qml,Banners.qml,banner.svg}; do
+    cmp "$project/live/notifications/$file" "check-desktop/$banners/$file"
+    unsquashfs -processors 1 -cat check.squashfs "$banners/$file" | cmp - "$project/live/notifications/$file"
+done
+echo "Verified FancyLinux Banners in the live session and desktop package"
 bash "$project/tests/smoke-artcraft.sh" "$work/check-archive" "$work/base.status"
 sha256sum "$name" > digest
 mv -nT "$name" "$out.part"
