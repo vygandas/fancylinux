@@ -35,6 +35,22 @@ against all three, especially where the bright sky meets the mountains.
   Use the folder artwork for navigation and show dates and file sizes in
   list view. Other apps still provide their own file dialogs.
 
+## Notification banners
+
+Both editions include **FancyLinux Banners** in the system tray by default.
+Plasma notifications use a rounded background, one leading icon and larger
+text. The app name, title and message share a left edge. File transfers
+keep their previews. Plasma still handles actions, history, timeouts and
+Do Not Disturb. Apps that draw their own popups control their appearance.
+
+To restore the standard layout, disable **FancyLinux Banners** under
+**System Tray Settings → Entries** and leave **Notifications** enabled.
+
+The [tray widget](../live/notifications) uses Plasma 6.6's internal popup
+components. Check compatibility after Plasma upgrades with
+`python3 -B tests/test_notifications.py` on a KDE installation. The test
+renders a sample offscreen with no connection to the session bus.
+
 ## How Fancy should work
 
 The experimental [Harness design](harness.md) explores how a launcher

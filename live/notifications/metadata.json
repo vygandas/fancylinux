@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.fancylinux.notifications",
+        "Name": "FancyLinux Banners",
+        "Description": "Give Plasma notification popups larger type and a rounded Dusk frame",
+        "Icon": "preferences-desktop-notification",
+        "Category": "System Information",
+        "EnabledByDefault": true,
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "SystemServices"
+}

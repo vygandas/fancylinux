@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="48" height="48" viewBox="0 0 48 48">
+  <defs>
+    <style id="current-color-scheme">.ColorScheme-Background { color: #242935; }</style>
+    <g id="corner">
+      <path d="M0 18 Q0 0 18 0 V18Z" fill="currentColor" class="ColorScheme-Background"/>
+      <path d="M0 18 Q0 0 18 0 V1 Q1 1 1 18Z" fill="#adbfdd" opacity=".32"/>
+    </g>
+    <g id="edge">
+      <rect width="12" height="18" fill="currentColor" class="ColorScheme-Background"/>
+      <rect width="12" height="1" fill="#adbfdd" opacity=".32"/>
+    </g>
+  </defs>
+  <use id="topleft" xlink:href="#corner"/>
+  <use id="topright" xlink:href="#corner" transform="translate(48 0) scale(-1 1)"/>
+  <use id="bottomright" xlink:href="#corner" transform="translate(48 48) scale(-1 -1)"/>
+  <use id="bottomleft" xlink:href="#corner" transform="translate(0 48) scale(1 -1)"/>
+  <use id="top" xlink:href="#edge" transform="translate(18 0)"/>
+  <use id="right" xlink:href="#edge" transform="translate(48 18) rotate(90)"/>
+  <use id="bottom" xlink:href="#edge" transform="translate(30 48) rotate(180)"/>
+  <use id="left" xlink:href="#edge" transform="translate(0 30) rotate(-90)"/>
+  <rect id="center" x="18" y="18" width="12" height="12" fill="currentColor" class="ColorScheme-Background"/>
+  <rect id="hint-top-margin" x="23" width="2" height="8"/>
+  <rect id="hint-bottom-margin" x="23" y="36" width="2" height="12"/>
+  <rect id="hint-left-margin" y="23" width="16" height="2"/>
+  <rect id="hint-right-margin" y="23" x="32" width="16" height="2"/>
+</svg>
